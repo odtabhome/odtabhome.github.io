@@ -176,6 +176,128 @@
 			<label>$INFO[ListItem.Label]</label>
 		</control>
 	</include>
+	<!-- Home screen guide: channel on the right, then now, next and later. Same colours as the full guide. -->
+	<include name="IdanLiteGuideRow">
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>1682</left>
+					<top>3</top>
+					<width>110</width>
+					<height>94</height>
+					<texture colordiffuse="il_tile">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>1690</left>
+					<top>11</top>
+					<width>94</width>
+					<height>78</height>
+					<aspectratio>keep</aspectratio>
+					<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+				</control>
+				<control type="textbox">
+					<left>1480</left>
+					<top>3</top>
+					<width>186</width>
+					<height>94</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="image">
+					<left>976</left>
+					<top>3</top>
+					<width>484</width>
+					<height>94</height>
+					<texture colordiffuse="$PARAM[nowcolor]">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>992</left>
+					<top>8</top>
+					<width>452</width>
+					<height>36</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font27</font>
+					<textcolor>$PARAM[subcolor]</textcolor>
+					<label>$INFO[ListItem.Property(now_time)]</label>
+				</control>
+				<control type="textbox">
+					<left>992</left>
+					<top>46</top>
+					<width>452</width>
+					<height>38</height>
+					<align>right</align>
+					<label>$INFO[ListItem.Property(now)]</label>
+				</control>
+				<control type="image">
+					<left>488</left>
+					<top>3</top>
+					<width>484</width>
+					<height>94</height>
+					<texture colordiffuse="$PARAM[cellcolor]">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>504</left>
+					<top>8</top>
+					<width>452</width>
+					<height>36</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font27</font>
+					<textcolor>$PARAM[subcolor]</textcolor>
+					<label>$INFO[ListItem.Property(next_time)]</label>
+				</control>
+				<control type="textbox">
+					<left>504</left>
+					<top>46</top>
+					<width>452</width>
+					<height>38</height>
+					<align>right</align>
+					<label>$INFO[ListItem.Property(next)]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>3</top>
+					<width>484</width>
+					<height>94</height>
+					<texture colordiffuse="$PARAM[cellcolor]">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>16</left>
+					<top>8</top>
+					<width>452</width>
+					<height>36</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font27</font>
+					<textcolor>$PARAM[subcolor]</textcolor>
+					<label>$INFO[ListItem.Property(later_time)]</label>
+				</control>
+				<control type="textbox">
+					<left>16</left>
+					<top>46</top>
+					<width>452</width>
+					<height>38</height>
+					<align>right</align>
+					<label>$INFO[ListItem.Property(later)]</label>
+				</control>
+				<control type="progress">
+					<left>976</left>
+					<top>92</top>
+					<width>484</width>
+					<height>5</height>
+					<info>ListItem.Property(progress)</info>
+					<animation effect="rotate" end="180" center="auto" time="0" condition="true">Conditional</animation>
+					<texturebg colordiffuse="il_track">colors/white.png</texturebg>
+					<midtexture colordiffuse="$PARAM[barcolor]">colors/white.png</midtexture>
+					<visible>!String.IsEmpty(ListItem.Property(progress))</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<!-- One home screen tab: a list on the right, details of the chosen row on the left -->
 	<include name="IdanLiteTabList">
 		<definition>

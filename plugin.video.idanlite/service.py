@@ -226,6 +226,7 @@ def main():
                     updated = False
                     upkeep.after_update()
             upkeep.hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
+            upkeep.silence(os.path.join(MINE, 'sounds_off'))
             upkeep.hide_parent_row(os.path.join(MINE, 'parent_row_set'))
             # The list is empty while the home screen opens, so it cannot take the focus by itself.
             if not focused and xbmc.getCondVisibility(

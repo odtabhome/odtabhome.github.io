@@ -124,21 +124,24 @@ def live():
 
 
 def guide_rows():
-    """What is on each channel now and next. Choosing one opens the full guide."""
+    """What is on each channel now, next and after that. Choosing one opens the full guide."""
     folder = idan_folder()
     guide_data = idandata.load(folder, 'epg.json')
     now = time.time()
     for row in prefs.arrange(idandata.live_channels(folder, now), prefs.load(MINE)):
-        coming = [p for p in guide_data.get(row['tvg'], []) if p['end'] > now][:12]
-        if not coming:
-            continue
-        lines = ['{}  {}'.format(clock(p['start']), p['name'].strip()) for p in coming]
-        item = xbmcgui.ListItem('{}[CR]{}'.format(row['name'], lines[0]), offscreen=True)
+        coming = [p for p in guide_data.get(row['tvg'], []) if p['end'] > now and p['name'].strip()][:3]
+        if not coming or coming[0]['start'] > now:   # nothing known for this moment
+            coming = [None] + coming[:2]
+        item = xbmcgui.ListItem(row['name'], offscreen=True)
         item.setArt({'thumb': row['logo'], 'icon': row['logo']})
         item.setProperty('IsPlayable', 'false')
-        tag = item.getVideoInfoTag()
-        tag.setTitle(row['name'])
-        tag.setPlot('\n'.join(lines))
+        for place, show in zip(('now', 'next', 'later'), coming):
+            item.setProperty(place, show['name'].strip() if show else 'אין מידע')
+            if show:
+                item.setProperty(place + '_time', '{} - {}'.format(clock(show['start']), clock(show['end'])))
+        if coming[0]:
+            length = max(1, coming[0]['end'] - coming[0]['start'])
+            item.setProperty('progress', str(int(100 * (now - coming[0]['start']) / length)))
         xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=guide&from=' + quote_plus(row['id']), item, False)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 

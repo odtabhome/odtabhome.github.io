@@ -139,6 +139,15 @@ def use_hebrew(flag):
         f.write('1')
 
 
+def silence(flag):
+    """Turn Kodi's menu sounds off once. The viewer can turn them on again in Kodi's sound settings."""
+    if not os.path.exists(flag) and rpc('Settings.SetSettingValue', setting='audiooutput.guisoundmode', value=0):
+        save()
+        xbmcvfs.mkdirs(os.path.dirname(flag))
+        with open(flag, 'w') as f:
+            f.write('1')
+
+
 def hide_parent_row(flag):
     """At an add-on's first page Kodi's ".." row leads to an error, so the skin has its own Back button."""
     if not os.path.exists(flag) and rpc('Settings.SetSettingValue', setting='filelists.showparentdiritems', value=False):

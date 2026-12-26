@@ -20,7 +20,7 @@
 			<align>left</align>
 			<aligny>center</aligny>
 			<font>font45_title</font>
-			<label>$INFO[System.Time]</label>
+			<label>$INFO[System.Time(hh:mm)]</label>
 		</control>
 		<!-- Moving onto a menu item shows its content below; OK or down moves into it -->
 		<control type="button" id="201">
@@ -306,13 +306,94 @@
 			<content target="videos">plugin://plugin.video.idanlite/?view=vod&amp;t=$INFO[Window(Home).Property(idanlite.vodtick)]</content>
 		</control>
 		<!-- Guide, continue watching, favourites -->
-		<include content="IdanLiteTabList">
-			<param name="id" value="90" />
-			<param name="tab" value="guide" />
-			<param name="button" value="209" />
-			<param name="url" value="plugin://plugin.video.idanlite/?view=guide&amp;t=$INFO[Window(Home).Property(idanlite.tick)]" />
-			<param name="empty" value="טוען לוח שידורים..." />
-		</include>
+		<control type="group">
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),guide)</visible>
+			<control type="label">
+				<left>1040</left>
+				<top>150</top>
+				<width>468</width>
+				<height>44</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textcolor>il_muted</textcolor>
+				<label>עכשיו</label>
+			</control>
+			<control type="label">
+				<left>552</left>
+				<top>150</top>
+				<width>468</width>
+				<height>44</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textcolor>il_muted</textcolor>
+				<label>אחר כך</label>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>150</top>
+				<width>468</width>
+				<height>44</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textcolor>il_muted</textcolor>
+				<label>בהמשך</label>
+			</control>
+			<control type="list" id="90">
+				<left>64</left>
+				<top>200</top>
+				<width>1792</width>
+				<height>800</height>
+				<orientation>vertical</orientation>
+				<onup>209</onup>
+				<ondown>90</ondown>
+				<scrolltime>150</scrolltime>
+				<itemlayout width="1792" height="100">
+					<include content="IdanLiteGuideRow">
+						<param name="nowcolor" value="FF2C3648" />
+						<param name="cellcolor" value="il_tile" />
+						<param name="subcolor" value="il_muted" />
+						<param name="barcolor" value="button_focus" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="1792" height="100">
+					<include content="IdanLiteGuideRow">
+						<param name="nowcolor" value="FF2C3648" />
+						<param name="cellcolor" value="il_tile" />
+						<param name="subcolor" value="il_muted" />
+						<param name="barcolor" value="button_focus" />
+						<param name="visible" value="!Control.HasFocus(90)" />
+					</include>
+					<include content="IdanLiteGuideRow">
+						<param name="nowcolor" value="button_focus" />
+						<param name="cellcolor" value="button_focus" />
+						<param name="subcolor" value="white" />
+						<param name="barcolor" value="white" />
+						<param name="visible" value="Control.HasFocus(90)" />
+					</include>
+				</focusedlayout>
+				<content target="videos">plugin://plugin.video.idanlite/?view=guide&amp;t=$INFO[Window(Home).Property(idanlite.tick)]</content>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>560</top>
+				<width>1792</width>
+				<height>60</height>
+				<align>center</align>
+				<textcolor>il_muted</textcolor>
+				<label>טוען לוח שידורים...</label>
+				<visible>Integer.IsEqual(Container(90).NumItems,0)</visible>
+			</control>
+			<control type="label">
+				<left>64</left>
+				<top>1014</top>
+				<width>1792</width>
+				<height>40</height>
+				<align>right</align>
+				<font>font27</font>
+				<textcolor>il_muted</textcolor>
+				<label>אישור פותח את הלוח המלא</label>
+			</control>
+		</control>
 		<include content="IdanLiteTabList">
 			<param name="id" value="70" />
 			<param name="tab" value="continue" />
