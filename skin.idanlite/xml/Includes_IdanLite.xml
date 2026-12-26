@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- One live channel row. Used by the home screen and by the channel list over the video. -->
+	<include name="IdanLiteRow">
+		<param name="width">1096</param>
+		<definition>
+			<control type="image">
+				<right>12</right>
+				<top>8</top>
+				<width>170</width>
+				<height>104</height>
+				<texture colordiffuse="il_tile">colors/white.png</texture>
+			</control>
+			<control type="image">
+				<right>22</right>
+				<top>16</top>
+				<width>150</width>
+				<height>88</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+			</control>
+			<control type="label">
+				<left>150</left>
+				<right>205</right>
+				<top>12</top>
+				<height>44</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>font30_title</font>
+				<label>$INFO[ListItem.Label]</label>
+			</control>
+			<control type="textbox">
+				<left>150</left>
+				<right>205</right>
+				<top>54</top>
+				<height>38</height>
+				<align>right</align>
+				<font>font27</font>
+				<textcolor>$PARAM[subcolor]</textcolor>
+				<label>$INFO[ListItem.Property(programme)]</label>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>12</top>
+				<width>130</width>
+				<height>44</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>font27</font>
+				<textcolor>$PARAM[subcolor]</textcolor>
+				<label>$INFO[ListItem.Property(end)]</label>
+			</control>
+			<control type="progress">
+				<left>24</left>
+				<right>205</right>
+				<top>100</top>
+				<height>5</height>
+				<info>ListItem.Property(progress)</info>
+				<!-- Kodi fills progress bars from the left; half a turn makes it fill from the right -->
+				<animation effect="rotate" end="180" center="auto" time="0" condition="true">Conditional</animation>
+				<texturebg colordiffuse="il_track">colors/white.png</texturebg>
+				<midtexture colordiffuse="$PARAM[barcolor]">colors/white.png</midtexture>
+				<visible>!String.IsEmpty(ListItem.Property(programme))</visible>
+			</control>
+		</definition>
+	</include>
+
+	<include name="IdanLiteChannels">
+		<param name="width">1096</param>
+		<definition>
+			<itemlayout height="120" width="$PARAM[width]">
+				<include content="IdanLiteRow">
+					<param name="width" value="$PARAM[width]" />
+					<param name="subcolor" value="il_muted" />
+					<param name="barcolor" value="button_focus" />
+				</include>
+			</itemlayout>
+			<focusedlayout height="120" width="$PARAM[width]">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>120</height>
+					<texture colordiffuse="button_focus">colors/white.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<include content="IdanLiteRow">
+					<param name="width" value="$PARAM[width]" />
+					<param name="subcolor" value="white" />
+					<param name="barcolor" value="white" />
+				</include>
+			</focusedlayout>
+			<content target="videos">plugin://plugin.video.idanlite/?view=live&amp;t=$INFO[Window(Home).Property(idanlite.tick)]</content>
+		</definition>
+	</include>
+
+	<include name="IdanLiteNavButton">
+		<definition>
+			<height>70</height>
+			<top>40</top>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font30_title</font>
+			<textcolor>il_muted</textcolor>
+			<focusedcolor>white</focusedcolor>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus />
+		</definition>
+	</include>
+
+	<!-- Channel list shown over live video when OK is pressed -->
+	<include name="IdanLiteOSDChannels">
+		<control type="group">
+			<visible>!String.IsEmpty(Window(Home).Property(idanlite.live))</visible>
+			<visible>![Window.IsVisible(osdaudiosettings) | Window.IsVisible(osdvideosettings) | Window.IsVisible(osdsubtitlesettings) | Window.IsVisible(1101)]</visible>
+			<control type="image">
+				<right>0</right>
+				<top>0</top>
+				<width>900</width>
+				<height>890</height>
+				<texture colordiffuse="E60E1116">colors/white.png</texture>
+			</control>
+			<control type="list" id="1150">
+				<left>1056</left>
+				<top>40</top>
+				<width>800</width>
+				<height>840</height>
+				<orientation>vertical</orientation>
+				<onleft>602</onleft>
+				<onright>602</onright>
+				<onup>1150</onup>
+				<ondown>1150</ondown>
+				<scrolltime>150</scrolltime>
+				<include content="IdanLiteChannels">
+					<param name="width" value="800" />
+					<param name="id" value="1150" />
+				</include>
+			</control>
+		</control>
+	</include>
+	<include name="IdanLiteTile">
+		<control type="image">
+			<left>12</left>
+			<top>12</top>
+			<width>424</width>
+			<height>190</height>
+			<texture colordiffuse="il_tile">colors/white.png</texture>
+		</control>
+		<control type="image">
+			<left>32</left>
+			<top>27</top>
+			<width>384</width>
+			<height>160</height>
+			<aspectratio>keep</aspectratio>
+			<texture background="true">$INFO[ListItem.Art(thumb)]</texture>
+		</control>
+		<control type="label">
+			<left>20</left>
+			<top>208</top>
+			<width>408</width>
+			<height>56</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Label]</label>
+		</control>
+	</include>
+	<include name="IdanLiteVodRow">
+		<control type="image">
+			<left>868</left>
+			<top>8</top>
+			<width>216</width>
+			<height>122</height>
+			<aspectratio>scale</aspectratio>
+			<texture background="true" fallback="DefaultVideo.png">$INFO[ListItem.Art(thumb)]</texture>
+		</control>
+		<control type="textbox">
+			<left>24</left>
+			<top>0</top>
+			<width>820</width>
+			<height>138</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<label>$INFO[ListItem.Label]</label>
+			<visible>!ListItem.IsParentFolder</visible>
+		</control>
+		<control type="label">
+			<left>24</left>
+			<top>0</top>
+			<width>820</width>
+			<height>138</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<label>חזרה</label>
+			<visible>ListItem.IsParentFolder</visible>
+		</control>
+	</include>
+</includes>

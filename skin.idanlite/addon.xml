@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="skin.idanlite" version="0.2.0" name="Idan Lite" provider-name="local">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.idanlite" version="0.2.0"/>
+		<import addon="resource.language.he_il" version="11.0.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="he_IL">מעטפת קלה לעידן+ פלוס</summary>
+		<description lang="he_IL">ערוצי שידור חי ו-VOD מעידן+ פלוס, בעברית ומימין לשמאל. מבוססת על Estuary.</description>
+		<summary lang="en_GB">Lite skin for Idan Plus</summary>
+		<description lang="en_GB">Live channels and VOD from Idan Plus. Based on Estuary by phil65 and Ichabod Fletchman (Team Kodi).</description>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+	</extension>
+</addon>

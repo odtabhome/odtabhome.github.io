@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<onload>SetFocus(50)</onload>
+	<onload>ClearProperty(idanlite.tab,home)</onload>
+	<defaultcontrol>201</defaultcontrol>
+	<backgroundcolor>il_bg</backgroundcolor>
+	<controls>
+		<control type="image">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="il_bg">colors/white.png</texture>
+		</control>
+		<control type="label">
+			<left>64</left>
+			<top>40</top>
+			<width>300</width>
+			<height>70</height>
+			<align>left</align>
+			<aligny>center</aligny>
+			<font>font45_title</font>
+			<label>$INFO[System.Time]</label>
+		</control>
+		<control type="button" id="201">
+			<left>1676</left>
+			<width>180</width>
+			<include>IdanLiteNavButton</include>
+			<label>שידור חי</label>
+			<onleft>202</onleft>
+			<onright>207</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onfocus>ClearProperty(idanlite.tab,home)</onfocus>
+			<onclick>SetFocus(50)</onclick>
+		</control>
+		<control type="button" id="202">
+			<left>1536</left>
+			<width>130</width>
+			<include>IdanLiteNavButton</include>
+			<label>VOD</label>
+			<onleft>203</onleft>
+			<onright>201</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onfocus>SetProperty(idanlite.tab,vod,home)</onfocus>
+			<onclick>SetFocus(60,3)</onclick>
+		</control>
+		<control type="button" id="203">
+			<left>1306</left>
+			<width>220</width>
+			<include>IdanLiteNavButton</include>
+			<label>המשך צפייה</label>
+			<onleft>204</onleft>
+			<onright>202</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=27,return)</onclick>
+		</control>
+		<control type="button" id="204">
+			<left>1126</left>
+			<width>170</width>
+			<include>IdanLiteNavButton</include>
+			<label>מועדפים</label>
+			<onleft>205</onleft>
+			<onright>203</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=10,return)</onclick>
+		</control>
+		<control type="button" id="205">
+			<left>976</left>
+			<width>140</width>
+			<include>IdanLiteNavButton</include>
+			<label>חיפוש</label>
+			<onleft>206</onleft>
+			<onright>204</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=4,return)</onclick>
+		</control>
+		<control type="button" id="206">
+			<left>816</left>
+			<width>150</width>
+			<include>IdanLiteNavButton</include>
+			<label>הגדרות</label>
+			<onleft>207</onleft>
+			<onright>205</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>ActivateWindow(Settings)</onclick>
+		</control>
+		<control type="button" id="207">
+			<left>586</left>
+			<width>220</width>
+			<include>IdanLiteNavButton</include>
+			<label>עריכת ערוצים</label>
+			<onleft>201</onleft>
+			<onright>206</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage)</onclick>
+		</control>
+		<!-- Active tab marker -->
+		<control type="image">
+			<left>1676</left>
+			<top>112</top>
+			<width>180</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+		</control>
+		<control type="image">
+			<left>1536</left>
+			<top>112</top>
+			<width>130</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>!String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+		</control>
+		<!-- Live channels -->
+		<control type="group">
+			<visible>String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+			<control type="list" id="50">
+				<left>760</left>
+				<top>170</top>
+				<width>1096</width>
+				<height>840</height>
+				<orientation>vertical</orientation>
+				<onup>201</onup>
+				<ondown>50</ondown>
+				<onleft>206</onleft>
+				<onright>201</onright>
+				<scrolltime>150</scrolltime>
+				<include content="IdanLiteChannels">
+					<param name="width" value="1096" />
+					<param name="id" value="50" />
+				</include>
+			</control>
+			<control type="label">
+				<left>760</left>
+				<top>500</top>
+				<width>1096</width>
+				<height>60</height>
+				<align>center</align>
+				<label>טוען ערוצים...</label>
+				<textcolor>il_muted</textcolor>
+				<visible>Integer.IsEqual(Container(50).NumItems,0)</visible>
+			</control>
+			<!-- What's on now -->
+			<control type="group">
+				<left>64</left>
+				<top>170</top>
+				<control type="label">
+					<width>630</width>
+					<height>50</height>
+					<align>right</align>
+					<font>font30_title</font>
+					<textcolor>il_muted</textcolor>
+					<label>$INFO[Container(50).ListItem.Label]</label>
+				</control>
+				<control type="textbox">
+					<top>56</top>
+					<width>630</width>
+					<height>130</height>
+					<align>right</align>
+					<font>font45_title</font>
+					<label>$INFO[Container(50).ListItem.Property(programme)]</label>
+				</control>
+				<control type="label">
+					<top>200</top>
+					<width>630</width>
+					<height>40</height>
+					<align>right</align>
+					<textcolor>il_muted</textcolor>
+					<label>$INFO[Container(50).ListItem.Property(times)]</label>
+				</control>
+				<control type="textbox">
+					<top>270</top>
+					<width>630</width>
+					<height>400</height>
+					<align>right</align>
+					<label>$INFO[Container(50).ListItem.Plot]</label>
+				</control>
+				<control type="label">
+					<top>730</top>
+					<width>630</width>
+					<height>40</height>
+					<align>right</align>
+					<textcolor>il_muted</textcolor>
+					<label>בהמשך</label>
+					<visible>!String.IsEmpty(Container(50).ListItem.Property(next))</visible>
+				</control>
+				<control type="label">
+					<top>775</top>
+					<width>630</width>
+					<height>45</height>
+					<align>right</align>
+					<scroll>true</scroll>
+					<label>$INFO[Container(50).ListItem.Property(next)]</label>
+				</control>
+			</control>
+		</control>
+		<!-- VOD: the helper sends 12 tiles, already ordered right to left -->
+		<control type="panel" id="60">
+			<left>64</left>
+			<top>170</top>
+			<width>1792</width>
+			<height>840</height>
+			<orientation>vertical</orientation>
+			<onup>202</onup>
+			<ondown>60</ondown>
+			<visible>!String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+			<itemlayout width="448" height="280">
+				<include>IdanLiteTile</include>
+			</itemlayout>
+			<focusedlayout width="448" height="280">
+				<control type="image">
+					<left>4</left>
+					<top>4</top>
+					<width>440</width>
+					<height>272</height>
+					<texture colordiffuse="button_focus">colors/white.png</texture>
+					<visible>Control.HasFocus(60)</visible>
+				</control>
+				<include>IdanLiteTile</include>
+			</focusedlayout>
+			<content target="videos">plugin://plugin.video.idanlite/?view=vod</content>
+		</control>
+	</controls>
+</window>
