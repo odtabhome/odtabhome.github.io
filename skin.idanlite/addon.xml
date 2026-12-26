@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.idanlite" version="0.4.1" name="Idan Lite" provider-name="local">
+<addon id="skin.idanlite" version="0.4.2" name="Idan Lite" provider-name="local">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="plugin.video.idanlite" version="0.4.1"/>

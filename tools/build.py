@@ -14,11 +14,22 @@ ADDONS = ('plugin.video.idanlite', 'skin.idanlite')
 REPO = 'repository.idanlite'
 PAGE = """<!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><title>Idan Lite</title></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Idan Lite</title>
+<style>body{background:#0e1116;color:#fff;font:20px/1.7 Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px}a{color:#6f9bff}bdi{color:#a9b2c0}</style>
+</head>
 <body>
 <h1>Idan Lite</h1>
-<p>הוסיפו את כתובת הדף הזה כמקור ב-Kodi, ואז התקינו ממנו את הקובץ:</p>
-<p><a href="{zip}">{zip}</a></p>
+<p>ערוצים בשידור חי, VOD ולוח שידורים בעברית, ל-Kodi 21.</p>
+<ol>
+<li>הגדרות &larr; מערכת &larr; הרחבות: להפעיל <b>מקורות לא ידועים</b> <bdi>(Settings &gt; System &gt; Add-ons &gt; Unknown sources)</bdi></li>
+<li>הגדרות &larr; מנהל הקבצים &larr; הוספת מקור: <b dir="ltr">https://odtabhome.github.io</b> <bdi>(File manager &gt; Add source)</bdi></li>
+<li>הגדרות &larr; הרחבות &larr; התקנה מקובץ ZIP: לבחור את המקור ואז את הקובץ שלמטה <bdi>(Add-ons &gt; Install from zip file)</bdi></li>
+<li>לענות <b>כן</b> <bdi>(Yes)</bdi> כש-Kodi מציע להתקין את Idan Lite</li>
+</ol>
+<p><a href="idanlite.zip">idanlite.zip</a></p>
 </body>
 </html>
 """
@@ -57,9 +68,8 @@ def main():
     index = ('<?xml version="1.0" encoding="UTF-8"?>\n<addons>\n' + '\n'.join(listing) + '\n</addons>\n').encode('utf-8')
     (DOCS / 'repo' / 'addons.xml').write_bytes(index)
     (DOCS / 'repo' / 'addons.xml.md5').write_text(hashlib.md5(index).hexdigest())
-    installer = f'{REPO}-{version}.zip'
-    shutil.copy(DOCS / 'repo' / REPO / installer, DOCS / installer)
-    (DOCS / 'index.html').write_text(PAGE.format(zip=installer), encoding='utf-8', newline='\n')
+    shutil.copy(DOCS / 'repo' / REPO / f'{REPO}-{version}.zip', DOCS / 'idanlite.zip')
+    (DOCS / 'index.html').write_text(PAGE, encoding='utf-8', newline='\n')
     (DOCS / '.nojekyll').write_text('')
 
 
