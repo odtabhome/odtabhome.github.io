@@ -158,6 +158,14 @@ def use_hebrew(flag):
         f.write('1')
 
 
+def hide_parent_row(flag):
+    """At an add-on's first page Kodi's ".." row leads to an error, so the skin has its own Back button."""
+    if not os.path.exists(flag) and rpc('Settings.SetSettingValue', setting='filelists.showparentdiritems', value=False):
+        xbmcvfs.mkdirs(os.path.dirname(flag))
+        with open(flag, 'w') as f:
+            f.write('1')
+
+
 def stamps(folder):
     found = []
     for name in ('displayChannels.json', 'epg.json'):
@@ -192,6 +200,7 @@ def main():
             HOME.setProperty('idanlite.tick', str(int(now)))
         if xbmc.getSkinDir() == SKIN:
             use_hebrew(flag)
+            hide_parent_row(os.path.join(MINE, 'parent_row_set'))
             # The list is empty while the home screen opens, so it cannot take the focus by itself.
             if not focused and xbmc.getCondVisibility(
                     'Window.IsActive(home) + Integer.IsGreater(Container(50).NumItems,0)'):

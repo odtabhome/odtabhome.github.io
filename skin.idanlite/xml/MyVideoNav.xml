@@ -22,9 +22,9 @@
 			<label>$INFO[System.Time]</label>
 		</control>
 		<control type="label">
-			<left>560</left>
+			<left>580</left>
 			<top>40</top>
-			<width>1296</width>
+			<width>1276</width>
 			<height>70</height>
 			<align>right</align>
 			<aligny>center</aligny>
@@ -41,6 +41,16 @@
 			<label>אין פריטים להצגה</label>
 			<visible>Integer.IsEqual(Container(50).NumAllItems,0) + !Container(50).IsUpdating + !Window.IsActive(busydialog)</visible>
 		</control>
+		<control type="button" id="70">
+			<left>400</left>
+			<width>150</width>
+			<include>IdanLiteNavButton</include>
+			<label>חזרה</label>
+			<onclick>Action(Back)</onclick>
+			<ondown>50</ondown>
+			<onleft>50</onleft>
+			<onright>50</onright>
+		</control>
 		<control type="list" id="50">
 			<left>760</left>
 			<top>170</top>
@@ -50,7 +60,7 @@
 			<orientation>vertical</orientation>
 			<onup>50</onup>
 			<ondown>50</ondown>
-			<onleft>50</onleft>
+			<onleft>70</onleft>
 			<onright>50</onright>
 			<scrolltime>150</scrolltime>
 			<itemlayout height="138" width="1096">

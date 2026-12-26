@@ -28,7 +28,7 @@
 			<include>IdanLiteNavButton</include>
 			<label>שידור חי</label>
 			<onleft>202</onleft>
-			<onright>207</onright>
+			<onright>208</onright>
 			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
 			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
 			<onfocus>ClearProperty(idanlite.tab,home)</onfocus>
@@ -95,11 +95,22 @@
 			<width>220</width>
 			<include>IdanLiteNavButton</include>
 			<label>עריכת ערוצים</label>
-			<onleft>201</onleft>
+			<onleft>208</onleft>
 			<onright>206</onright>
 			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
 			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
 			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage)</onclick>
+		</control>
+		<control type="button" id="208">
+			<left>446</left>
+			<width>130</width>
+			<include>IdanLiteNavButton</include>
+			<label>יציאה</label>
+			<onleft>201</onleft>
+			<onright>207</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>Quit</onclick>
 		</control>
 		<!-- Active tab marker -->
 		<control type="image">

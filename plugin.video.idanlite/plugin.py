@@ -10,6 +10,7 @@ import xbmcplugin
 import xbmcvfs
 
 import idandata
+import picker
 import prefs
 
 HANDLE = int(sys.argv[1])
@@ -82,15 +83,10 @@ def manage():
             refresh()
     elif choice == 0:
         rows = idandata.live_channels(idan_folder())
-        hidden = prefs.load(MINE)['hidden']
-        shown = dialog.multiselect('סמנו את הערוצים שיוצגו', [r['name'] for r in rows],
-                                   preselect=[i for i, r in enumerate(rows) if r['id'] not in hidden])
-        if shown is None:
+        hidden = picker.choose(rows, prefs.load(MINE)['hidden'])
+        if hidden is None:
             return
-        if not shown:
-            dialog.ok('עריכת ערוצים', 'צריך להשאיר לפחות ערוץ אחד ברשימה.')
-            return
-        prefs.change(MINE, hidden=[r['id'] for i, r in enumerate(rows) if i not in shown])
+        prefs.change(MINE, hidden=hidden)
         refresh()
 
 

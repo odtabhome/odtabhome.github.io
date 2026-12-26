@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Channel picker. Uses textures, colours and fonts from skin.idanlite. -->
+<window>
+	<defaultcontrol always="true">50</defaultcontrol>
+	<controls>
+		<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="il_bg">colors/white.png</texture></control>
+		<control type="label">
+			<left>64</left>
+			<top>36</top>
+			<width>1792</width>
+			<height>70</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font45_title</font>
+			<textcolor>white</textcolor>
+			<label>בחירת ערוצים</label>
+		</control>
+		<control type="label" id="10">
+			<left>64</left>
+			<top>104</top>
+			<width>1792</width>
+			<height>44</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font27</font>
+			<textcolor>il_muted</textcolor>
+			<label></label>
+		</control>
+		<control type="list" id="50">
+			<left>676</left>
+			<top>170</top>
+			<width>1180</width>
+			<height>810</height>
+			<orientation>vertical</orientation>
+			<onup>50</onup>
+			<ondown>50</ondown>
+			<onleft>101</onleft>
+			<onright>101</onright>
+			<pagecontrol>60</pagecontrol>
+			<scrolltime>150</scrolltime>
+			<itemlayout width="1180" height="90">
+				<control type="image"><left>1040</left><top>5</top><width>128</width><height>80</height><texture colordiffuse="il_tile">colors/white.png</texture></control>
+				<control type="image"><left>1050</left><top>11</top><width>108</width><height>68</height><aspectratio>keep</aspectratio><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+				<control type="label"><left>170</left><top>0</top><width>850</width><height>90</height><align>right</align><aligny>center</aligny><font>font32</font><textcolor>white</textcolor><selectedcolor>white</selectedcolor><label>$INFO[ListItem.Label]</label><visible>ListItem.IsSelected</visible></control>
+				<control type="image"><left>20</left><top>10</top><width>120</width><height>70</height><aspectratio>keep</aspectratio><texture>buttons/radio-button-on.png</texture><visible>ListItem.IsSelected</visible></control>
+				<control type="label"><left>170</left><top>0</top><width>850</width><height>90</height><align>right</align><aligny>center</aligny><font>font32</font><textcolor>il_muted</textcolor><selectedcolor>white</selectedcolor><label>$INFO[ListItem.Label]</label><visible>!ListItem.IsSelected</visible></control>
+				<control type="image"><left>20</left><top>10</top><width>120</width><height>70</height><aspectratio>keep</aspectratio><texture>buttons/radio-button-off.png</texture><visible>!ListItem.IsSelected</visible></control>
+			</itemlayout>
+			<focusedlayout width="1180" height="90">
+				<control type="image"><left>0</left><top>0</top><width>1180</width><height>90</height><texture colordiffuse="button_focus">colors/white.png</texture><visible>Control.HasFocus(50)</visible></control>
+				<control type="image"><left>1040</left><top>5</top><width>128</width><height>80</height><texture colordiffuse="il_tile">colors/white.png</texture></control>
+				<control type="image"><left>1050</left><top>11</top><width>108</width><height>68</height><aspectratio>keep</aspectratio><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+				<control type="label"><left>170</left><top>0</top><width>850</width><height>90</height><align>right</align><aligny>center</aligny><font>font32</font><textcolor>white</textcolor><selectedcolor>white</selectedcolor><label>$INFO[ListItem.Label]</label><visible>ListItem.IsSelected</visible></control>
+				<control type="image"><left>20</left><top>10</top><width>120</width><height>70</height><aspectratio>keep</aspectratio><texture>buttons/radio-button-on.png</texture><visible>ListItem.IsSelected</visible></control>
+				<control type="label"><left>170</left><top>0</top><width>850</width><height>90</height><align>right</align><aligny>center</aligny><font>font32</font><textcolor>il_muted</textcolor><selectedcolor>white</selectedcolor><label>$INFO[ListItem.Label]</label><visible>!ListItem.IsSelected</visible></control>
+				<control type="image"><left>20</left><top>10</top><width>120</width><height>70</height><aspectratio>keep</aspectratio><texture>buttons/radio-button-off.png</texture><visible>!ListItem.IsSelected</visible></control>
+			</focusedlayout>
+		</control>
+		<control type="scrollbar" id="60">
+			<left>640</left>
+			<top>170</top>
+			<width>12</width>
+			<height>810</height>
+			<orientation>vertical</orientation>
+			<onleft>101</onleft>
+			<onright>50</onright>
+		</control>
+		<control type="button" id="101">
+			<left>64</left>
+			<top>170</top>
+			<width>480</width>
+			<height>90</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font32_title</font>
+			<label>שמירה</label>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="il_tile">colors/white.png</texturenofocus>
+			<onup>104</onup>
+			<ondown>102</ondown>
+			<onright>50</onright>
+			<onleft>50</onleft>
+		</control>
+		<control type="button" id="102">
+			<left>64</left>
+			<top>290</top>
+			<width>480</width>
+			<height>90</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font32_title</font>
+			<label>הסרת הכול</label>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="il_tile">colors/white.png</texturenofocus>
+			<onup>101</onup>
+			<ondown>103</ondown>
+			<onright>50</onright>
+			<onleft>50</onleft>
+		</control>
+		<control type="button" id="103">
+			<left>64</left>
+			<top>390</top>
+			<width>480</width>
+			<height>90</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font32_title</font>
+			<label>הצגת הכול</label>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="il_tile">colors/white.png</texturenofocus>
+			<onup>102</onup>
+			<ondown>104</ondown>
+			<onright>50</onright>
+			<onleft>50</onleft>
+		</control>
+		<control type="button" id="104">
+			<left>64</left>
+			<top>510</top>
+			<width>480</width>
+			<height>90</height>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font32_title</font>
+			<label>ביטול</label>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="il_tile">colors/white.png</texturenofocus>
+			<onup>103</onup>
+			<ondown>101</ondown>
+			<onright>50</onright>
+			<onleft>50</onleft>
+		</control>
+	</controls>
+</window>
