@@ -249,4 +249,9 @@ def show(channels, programmes):
     window.media = os.path.join(path, 'resources', 'media')
     window.doModal()
     if window.play:
+        monitor = xbmc.Monitor()
+        for _ in range(50):             # two "busy" windows at once make Kodi quit
+            if not xbmc.getCondVisibility('Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)'):
+                break
+            monitor.waitForAbort(0.1)
         xbmc.executebuiltin('PlayMedia(plugin://plugin.video.idanlite/?play={})'.format(window.play))

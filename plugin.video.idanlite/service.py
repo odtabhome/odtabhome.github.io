@@ -3,14 +3,17 @@
 import json
 import os
 import time
+from urllib.parse import quote_plus, unquote_plus
 
 import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+import idandata
 import nextup
 import prefs
+import trail
 import upkeep
 
 IDAN = 'plugin.video.idanplus'
@@ -23,6 +26,7 @@ LITE_PLAY = 'plugin://plugin.video.idanlite/?play='
 START_LIMIT = 25    # seconds to wait for a picture before trying the next backup
 WATCHED_AFTER = 10  # seconds of viewing before a channel counts as recently watched
 STABLE_AFTER = 60   # seconds of playback after which a later drop gets a full new round of attempts
+ZAP_AFTER = 0.7     # seconds after the last channel button press before the channel opens
 REMEMBER_FOR = 1800  # seconds to go straight to a backup that worked, before trying the main link again
 
 
@@ -40,10 +44,21 @@ class Player(xbmc.Player):
         self.counted = False
         self.waiting = None   # a backup link to start once the failed player has fully closed
         self.idle_since = 0
+        self.channel = None   # the live channel on screen, or on its way
+        self.zap = None       # the channel the viewer is moving to with the channel buttons
+        self.rows = []
+        self.tuning = 0       # until when a channel chosen that way may still be opening
+        self.card_until = 0
+        self.list_until = 0
 
     def onAVStarted(self):
         path = xbmc.getInfoLabel('Player.FilenameAndPath')
         lite = path.startswith(LITE_PLAY)
+        self.tuning = 0
+        if lite:
+            self.channel = unquote_plus(path[len(LITE_PLAY):])
+        if self.card_until and not self.zap:
+            self.card_until = time.time() + 2
         if lite or (path.startswith('plugin://' + IDAN) and 'mode=10' in path):
             HOME.setProperty('idanlite.live', '1')
         else:
@@ -89,6 +104,72 @@ class Player(xbmc.Player):
         HOME.clearProperty('idanlite.live')
         self.failed = True
 
+    def key(self, name):
+        """A channel button: "up" and "down" change channel, holding either one opens the list."""
+        up = name.endswith('up')
+        if not (HOME.getProperty('idanlite.live') or self.zap or time.time() < self.tuning):
+            xbmc.executebuiltin('Action({})'.format('StepForward' if up else 'StepBack'))
+        elif name.startswith('hold'):
+            self.list_until = time.time() + 5
+            xbmc.executebuiltin('ActivateWindow(videoosd)')
+        else:
+            self.step(1 if up else -1)
+
+    def step(self, places):
+        """Only shows the next channel's name; it opens once the viewer stops pressing."""
+        if not self.zap:
+            folder = xbmcvfs.translatePath(xbmcaddon.Addon(IDAN).getAddonInfo('profile'))
+            # Always by number: "recently watched" reorders itself, so the buttons would go back and forth.
+            self.rows = prefs.arrange(idandata.live_channels(folder), dict(prefs.load(MINE), order='number'))
+        if not self.rows:
+            return
+        ids = [row['id'] for row in self.rows]
+        current = self.zap['id'] if self.zap else self.channel
+        row = self.rows[(ids.index(current) + places) % len(ids) if current in ids else 0]
+        self.zap = {'id': row['id'], 'name': row['name'], 'time': time.time()}
+        self.card_until = time.time() + 8
+        HOME.setProperty('idanlite.zaplogo', row['logo'])
+        HOME.setProperty('idanlite.zapshow', row['now']['name'].strip() if row['now'] else '')
+        HOME.setProperty('idanlite.zap', row['name'])
+
+    def due(self):
+        """Something is waiting that should not wait for the main loop's next round."""
+        return bool(self.list_until or self.zap and time.time() - self.zap['time'] > ZAP_AFTER)
+
+    def tune(self):
+        target, self.zap = self.zap, None
+        now = time.time()
+        busy = xbmc.getCondVisibility('Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)')
+        if target['id'] == self.channel and not busy and self.isPlaying():
+            self.card_until = now
+            return
+        self.channel, self.tuning = target['id'], now + START_LIMIT
+        if self.isPlaying() and not busy and not self.waiting:
+            xbmc.executebuiltin('PlayMedia({}{})'.format(LITE_PLAY, quote_plus(target['id'])))
+            return
+        # Another channel is still opening: cancel it, and start this one once Kodi is quiet.
+        self.attempt, self.started, self.failed = None, 0, False
+        if busy:
+            xbmc.executebuiltin('Action(Back,busydialog)')
+        if self.isPlaying():
+            xbmc.executebuiltin('PlayerControl(Stop)')
+        self.waiting = {'id': target['id'], 'name': target['name'], 'zap': True, 'since': now}
+        self.idle_since = 0
+
+    def buttons(self):
+        now = time.time()
+        if self.zap and now - self.zap['time'] > ZAP_AFTER:
+            self.tune()
+        if self.card_until and now > self.card_until:
+            self.card_until = 0
+            HOME.clearProperty('idanlite.zap')
+        if self.list_until:
+            if now > self.list_until:
+                self.list_until = 0
+            elif xbmc.getCondVisibility('Window.IsActive(videoosd) + Integer.IsGreater(Container(1150).NumItems,0)'):
+                self.list_until = 0
+                xbmc.executebuiltin('SetFocus(1150)')
+
     def read_attempt(self):
         text = HOME.getProperty('idanlite.attempt')
         if not text:
@@ -110,6 +191,7 @@ class Player(xbmc.Player):
         self.good = fresh
         HOME.setProperty('idanlite.good', json.dumps({k: v[0] for k, v in fresh.items()}))
         self.read_attempt()
+        self.buttons()
         if self.waiting:
             self.start_backup()
             return True
@@ -170,12 +252,26 @@ class Player(xbmc.Player):
         if now - self.idle_since < 1:
             return
         following, self.waiting = self.waiting, None
+        if following.get('zap'):
+            self.tuning = now + START_LIMIT
+            xbmc.executebuiltin('PlayMedia({}{})'.format(LITE_PLAY, quote_plus(following['id'])))
+            return
         HOME.setProperty('idanlite.try', json.dumps({'id': following['id'], 'number': following['number']}))
         self.attempt = dict(following, time=now)
         self.tried.add(following['number'])
         self.failed = False
         self.quiet_since = 0
         xbmc.executebuiltin('PlayMedia({}{})'.format(LITE_PLAY, following['id']))
+
+
+class Monitor(xbmc.Monitor):
+    def __init__(self, player):
+        super().__init__()
+        self.player = player
+
+    def onNotification(self, sender, method, data):
+        if sender == 'idanlite':
+            self.player.key(method.rpartition('.')[2])
 
 
 def stamps(folder):
@@ -189,10 +285,24 @@ def stamps(folder):
 
 
 def main():
-    monitor = xbmc.Monitor()
     player = Player()
+    monitor = Monitor(player)
+    title = trail.Trail()
+
+    def pause(seconds):
+        """Wait, but keep the VOD title and the channel buttons quick. True when Kodi is closing."""
+        end = time.time() + seconds
+        while time.time() < end:
+            if monitor.waitForAbort(0.2):
+                return True
+            title.follow()
+            if player.due():
+                break
+        return False
+
     updated = upkeep.updated(os.path.join(MINE, 'version'))
     upkeep.enable_parts()
+    upkeep.channel_keys()
     folder = xbmcvfs.translatePath(xbmcaddon.Addon(IDAN).getAddonInfo('profile'))
     flag = os.path.join(MINE, 'hebrew_set')
     seen, refreshed, asked, focused, started = None, 0, False, False, time.time()
@@ -200,7 +310,7 @@ def main():
     calm_since = 0
     while not monitor.abortRequested():
         opening = player.check()
-        if time.time() < next_round and not monitor.waitForAbort(0.5 if opening else 1):
+        if time.time() < next_round and not pause(0.5 if opening else 1):
             continue
         now = time.time()
         next_round = now + (3 if focused else 0.5)
@@ -227,6 +337,8 @@ def main():
                     upkeep.after_update()
             upkeep.hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
             upkeep.silence(os.path.join(MINE, 'sounds_off'))
+            upkeep.clock_24(os.path.join(MINE, 'clock_24_set'))
+            upkeep.plain_rows(os.path.join(MINE, 'plain_rows_set'))
             upkeep.hide_parent_row(os.path.join(MINE, 'parent_row_set'))
             # The list is empty while the home screen opens, so it cannot take the focus by itself.
             if not focused and xbmc.getCondVisibility(
@@ -234,7 +346,7 @@ def main():
                 focused = True
                 if xbmc.getCondVisibility('Control.HasFocus(201)'):
                     xbmc.executebuiltin('SetFocus(50)')
-        if monitor.waitForAbort(0.5):
+        if pause(0.5):
             break
 
 

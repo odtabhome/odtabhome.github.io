@@ -4,6 +4,7 @@ import sys
 import time
 from urllib.parse import parse_qsl, quote_plus, urlencode
 
+import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcplugin
@@ -142,7 +143,7 @@ def guide_rows():
         if coming[0]:
             length = max(1, coming[0]['end'] - coming[0]['start'])
             item.setProperty('progress', str(int(100 * (now - coming[0]['start']) / length)))
-        xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=guide&from=' + quote_plus(row['id']), item, False)
+        xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=open_guide&from=' + quote_plus(row['id']), item, False)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
@@ -210,6 +211,10 @@ elif ARGS.get('do') == 'order':
     order()
 elif ARGS.get('do') == 'repair':
     upkeep.repair()
+elif ARGS.get('do') == 'open_guide':
+    # Kodi opens a list row as if it were a video and waits for this script to end. Choosing a channel while it
+    # still waits would make Kodi quit (two "busy" windows at once), so let go of it before opening the guide.
+    xbmc.executebuiltin('RunPlugin({}?do=guide)'.format(ME))
 elif ARGS.get('do') == 'guide':
     guide.show(prefs.arrange(idandata.live_channels(idan_folder()), prefs.load(MINE)), idandata.load(idan_folder(), 'epg.json'))
 elif ARGS.get('do') == 'nothing':

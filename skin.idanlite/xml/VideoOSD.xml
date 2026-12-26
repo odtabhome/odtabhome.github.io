@@ -193,6 +193,7 @@
 							<param name="texture" value="osd/fullscreen/buttons/bookmarks.png"/>
 						</include>
 						<onclick>ActivateWindow(videobookmarks)</onclick>
+						<visible>String.IsEmpty(Window(Home).Property(idanlite.live))</visible>
 						<visible>!VideoPlayer.Content(livetv)</visible>
 					</control>
 					<control type="radiobutton" id="70045">
@@ -208,6 +209,7 @@
 							<param name="texture" value="osd/fullscreen/buttons/settings-subtitle.png"/>
 						</include>
 						<onclick>ActivateWindow(osdsubtitlesettings)</onclick>
+						<visible>String.IsEmpty(Window(Home).Property(idanlite.live)) | VideoPlayer.HasSubtitles</visible>
 						<visible>!VideoPlayer.Content(LiveTV) | VideoPlayer.HasSubtitles</visible>
 					</control>
 					<control type="radiobutton" id="70047">

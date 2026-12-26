@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The channel the remote's channel buttons are moving to -->
+<window type="dialog" id="1190">
+	<visible>!String.IsEmpty(Window(Home).Property(idanlite.zap))</visible>
+	<zorder>10</zorder>
+	<controls>
+		<control type="group">
+			<left>1056</left>
+			<top>60</top>
+			<control type="image">
+				<width>800</width>
+				<height>140</height>
+				<texture colordiffuse="E60E1116">colors/white.png</texture>
+			</control>
+			<control type="image">
+				<left>622</left>
+				<top>18</top>
+				<width>160</width>
+				<height>104</height>
+				<aspectratio>keep</aspectratio>
+				<texture background="true">$INFO[Window(Home).Property(idanlite.zaplogo)]</texture>
+			</control>
+			<control type="label">
+				<left>24</left>
+				<top>18</top>
+				<width>574</width>
+				<height>56</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>font45_title</font>
+				<label>$INFO[Window(Home).Property(idanlite.zap)]</label>
+			</control>
+			<control type="textbox">
+				<left>24</left>
+				<top>80</top>
+				<width>574</width>
+				<height>40</height>
+				<align>right</align>
+				<textcolor>il_muted</textcolor>
+				<label>$INFO[Window(Home).Property(idanlite.zapshow)]</label>
+			</control>
+		</control>
+	</controls>
+</window>

@@ -138,6 +138,24 @@
 			</control>
 		</control>
 	</include>
+	<!-- A video goes on playing behind the menus -->
+	<include name="IdanLiteNowPlaying">
+		<param name="hint"></param>
+		<definition>
+			<control type="label">
+				<left>64</left>
+				<top>1022</top>
+				<width>1300</width>
+				<height>44</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<font>font27</font>
+				<textcolor>il_muted</textcolor>
+				<label>מתנגן עכשיו: $INFO[Player.Title]$PARAM[hint]</label>
+				<visible>Player.HasMedia</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="IdanLiteTile">
 		<control type="image">
 			<left>12</left>
@@ -310,6 +328,7 @@
 					<height>828</height>
 					<orientation>vertical</orientation>
 					<onup>$PARAM[button]</onup>
+					<onback condition="!Player.HasMedia">$PARAM[button]</onback>
 					<ondown>$PARAM[id]</ondown>
 					<scrolltime>150</scrolltime>
 					<itemlayout height="138" width="1096">
@@ -362,7 +381,14 @@
 			<top>8</top>
 			<width>216</width>
 			<height>122</height>
-			<aspectratio>scale</aspectratio>
+			<texture colordiffuse="il_tile">colors/white.png</texture>
+		</control>
+		<control type="image">
+			<left>868</left>
+			<top>8</top>
+			<width>216</width>
+			<height>122</height>
+			<aspectratio>keep</aspectratio>
 			<texture background="true" fallback="DefaultVideo.png">$INFO[ListItem.Art(thumb)]</texture>
 		</control>
 		<control type="textbox">

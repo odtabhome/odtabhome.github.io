@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<onload>ClearProperty(idanlite.emptied,home)</onload>
 	<defaultcontrol always="true">50</defaultcontrol>
 	<backgroundcolor>il_bg</backgroundcolor>
 	<views>50</views>
@@ -30,6 +31,30 @@
 			<aligny>center</aligny>
 			<font>font45_title</font>
 			<label>$INFO[Container.FolderName]</label>
+			<visible>!String.StartsWith(Container.FolderPath,plugin://plugin.video.idanplus)</visible>
+		</control>
+		<control type="label">
+			<left>580</left>
+			<top>40</top>
+			<width>1276</width>
+			<height>70</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font45_title</font>
+			<label>$INFO[Window(Home).Property(idanlite.title)]</label>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.titlepath),Container.FolderPath)</visible>
+		</control>
+		<control type="label">
+			<left>1456</left>
+			<top>116</top>
+			<width>400</width>
+			<height>40</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font27</font>
+			<textcolor>il_muted</textcolor>
+			<label>$INFO[Container(50).CurrentItem]$INFO[Container(50).NumItems, / ]</label>
+			<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
 		</control>
 		<control type="label">
 			<left>760</left>
@@ -38,8 +63,8 @@
 			<height>60</height>
 			<align>center</align>
 			<textcolor>il_muted</textcolor>
-			<label>אין פריטים להצגה</label>
-			<visible>Integer.IsEqual(Container(50).NumAllItems,0) + !Container(50).IsUpdating + !Window.IsActive(busydialog)</visible>
+			<label>לא נמצא תוכן. לחצו חזרה</label>
+			<visible>Integer.IsEqual(Container(50).NumItems,0) + Integer.IsGreater(Container(50).NumAllItems,0) + !Container(50).IsUpdating + !Window.IsActive(busydialog)</visible>
 		</control>
 		<control type="button" id="70">
 			<left>400</left>
@@ -56,6 +81,7 @@
 			<top>170</top>
 			<width>1096</width>
 			<height>828</height>
+			<animation effect="fade" start="100" end="0" time="0" condition="Integer.IsEqual(Container(50).NumItems,0)">Conditional</animation>
 			<viewtype label="535">list</viewtype>
 			<orientation>vertical</orientation>
 			<onup>50</onup>
@@ -73,6 +99,7 @@
 					<width>1096</width>
 					<height>138</height>
 					<texture colordiffuse="button_focus">colors/white.png</texture>
+					<visible>Control.HasFocus(50)</visible>
 				</control>
 				<include>IdanLiteVodRow</include>
 			</focusedlayout>
@@ -94,5 +121,6 @@
 				<label>$INFO[ListItem.Plot]</label>
 			</control>
 		</control>
+		<include>IdanLiteNowPlaying</include>
 	</controls>
 </window>

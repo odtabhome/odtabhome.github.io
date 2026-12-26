@@ -22,4 +22,20 @@
         <stop>!Control.HasFocus(60) | String.IsEmpty(Container(60).ListItem.Property(skip))</stop>
         <onstart>SetFocus(60,$INFO[Container(60).ListItem.Property(skip)],absolute)</onstart>
     </timer>
+    <timer>
+        <name>idanlite_empty_list</name>
+        <description>An empty VOD page has nothing to focus, so move to its Back button</description>
+        <start>Window.IsActive(videos) + Control.HasFocus(50) + !Container(50).IsUpdating + Integer.IsEqual(Container(50).NumItems,0) + Integer.IsGreater(Container(50).NumAllItems,0)</start>
+        <stop>!Window.IsActive(videos) | !Control.HasFocus(50) | Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(idanlite_empty_list),1)</stop>
+        <onstart>SetProperty(idanlite.emptied,1,home)</onstart>
+        <onstart>SetFocus(70)</onstart>
+    </timer>
+    <timer>
+        <name>idanlite_full_list</name>
+        <description>Return to the list after going back from an empty page</description>
+        <start>Window.IsActive(videos) + !String.IsEmpty(Window(Home).Property(idanlite.emptied)) + Integer.IsGreater(Container(50).NumItems,0)</start>
+        <stop>String.IsEmpty(Window(Home).Property(idanlite.emptied))</stop>
+        <onstart>ClearProperty(idanlite.emptied,home)</onstart>
+        <onstart>SetFocus(50)</onstart>
+    </timer>
 </timers>

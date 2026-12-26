@@ -127,15 +127,13 @@
 				</control>
 				<control type="button" id="6051">
 					<include>MediaMenuItemsCommon</include>
-					<label>$LOCALIZE[31023]</label>
-					<label2>[B]$INFO[Container.Viewmode][/B]</label2>
+					<label>$LOCALIZE[31023]: [B]$INFO[Container.Viewmode][/B]</label>
 					<onclick>Container.NextViewMode</onclick>
 					<visible>Window.IsActive(MyPVRGuide.xml)</visible>
 				</control>
 				<control type="button" id="6054">
 					<include>MediaMenuItemsCommon</include>
-					<label>$LOCALIZE[19141]</label>
-					<label2>[B]$PARAM[group_label2][/B]</label2>
+					<label>$LOCALIZE[19141]: [B]$PARAM[group_label2][/B]</label>
 					<onclick>SendClick(28)</onclick>
 					<visible>Window.IsActive(MyPVRChannels.xml) | Window.IsActive(MyPVRGuide.xml)</visible>
 				</control>
@@ -148,21 +146,18 @@
 				</control>
 				<control type="button" id="6053">
 					<include>MediaMenuItemsCommon</include>
-					<label>$LOCALIZE[31022]</label>
-					<label2>[B]$INFO[Container.SortMethod][/B]</label2>
+					<label>$LOCALIZE[31022]: [B]$INFO[Container.SortMethod][/B]</label>
 					<onclick>SendClick(3)</onclick>
 				</control>
 				<control type="button" id="6055">
 					<include>MediaMenuItemsCommon</include>
-					<label>$LOCALIZE[31032]</label>
-					<label2>[B]$INFO[Container.SortOrder][/B]</label2>
+					<label>$LOCALIZE[31032]: [B]$INFO[Container.SortOrder][/B]</label>
 					<onclick>Container.SetSortDirection</onclick>
 				</control>
 				<control type="button" id="10">
 					<description>Watched Toggle</description>
 					<include>MediaMenuItemsCommon</include>
-					<label>$LOCALIZE[20367]</label>
-					<label2>[B]$INFO[Container.NumNonFolderItems][/B]</label2>
+					<label>$LOCALIZE[20367]: [B]$INFO[Container.NumNonFolderItems][/B]</label>
 					<visible>Window.IsActive(MyPVRRecordings.xml)</visible>
 				</control>
 				<control type="label" id="300">
@@ -382,22 +377,19 @@
 			</control>
 			<control type="button" id="6051">
 				<include>MediaMenuItemsCommon</include>
-				<label>$LOCALIZE[31023]</label>
-				<label2>[B]$INFO[Container.Viewmode][/B]</label2>
+				<label>$LOCALIZE[31023]: [B]$INFO[Container.Viewmode][/B]</label>
 				<visible>Integer.IsGreater(Container.ViewCount,1)</visible>
 				<onclick>Container.NextViewMode</onclick>
 			</control>
 			<control type="button" id="6053">
 				<include>MediaMenuItemsCommon</include>
-				<label>$LOCALIZE[31022]</label>
-				<label2>[B]$INFO[Container.SortMethod][/B]</label2>
+				<label>$LOCALIZE[31022]: [B]$INFO[Container.SortMethod][/B]</label>
 				<visible>Control.IsEnabled(3)</visible>
 				<onclick>SendClick(3)</onclick>
 			</control>
 			<control type="button" id="6052">
 				<include>MediaMenuItemsCommon</include>
-				<label>$LOCALIZE[31032]</label>
-				<label2>[B]$INFO[Container.SortOrder][/B]</label2>
+				<label>$LOCALIZE[31032]: [B]$INFO[Container.SortOrder][/B]</label>
 				<visible>Control.IsEnabled(4)</visible>
 				<onclick>SendClick(4)</onclick>
 			</control>

@@ -12,6 +12,15 @@ import xbmcvfs
 HEBREW = 'resource.language.he_il'
 KEYBOARD = 'Hebrew ABC'
 PARTS = ('inputstream.adaptive', 'plugin.video.idanplus', HEBREW)
+KEYMAP = 'special://profile/keymaps/idanlite.xml'
+# Kodi treats the remote's channel buttons as "skip" during a video. Hand them to service.py, which changes
+# channel during live TV (or opens the channel list when held) and jumps 10 seconds or more in anything else.
+KEYS = '<keymap>{}</keymap>'.format(''.join(
+    '<{0}><keyboard>'
+    '<pageup>NotifyAll(idanlite,up)</pageup><pagedown>NotifyAll(idanlite,down)</pagedown>'
+    '<pageup mod="longpress">NotifyAll(idanlite,hold_up)</pageup>'
+    '<pagedown mod="longpress">NotifyAll(idanlite,hold_down)</pagedown>'
+    '</keyboard></{0}>'.format(window) for window in ('FullscreenVideo', 'VideoOSD', 'BusyDialog')))
 MISSING_TEXT = 'משלים רכיבים אחרי העדכון'
 MINE = xbmcvfs.translatePath('special://profile/addon_data/plugin.video.idanlite/')
 
@@ -104,13 +113,16 @@ def repair(text='בודק את הרכיבים'):
                     break
         enable_parts()
         bar.update(60, 'Idan Lite', 'מגדיר עברית')
-        for name in ('hebrew_set', 'keyboard_set', 'parent_row_set'):
+        for name in ('hebrew_set', 'keyboard_set', 'parent_row_set', 'plain_rows_set'):
             path = os.path.join(MINE, name)
             if os.path.exists(path):
                 os.remove(path)
         use_hebrew(os.path.join(MINE, 'hebrew_set'))
         hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
         hide_parent_row(os.path.join(MINE, 'parent_row_set'))
+        if enabled('plugin.video.idanplus'):
+            plain_rows(os.path.join(MINE, 'plain_rows_set'))
+        channel_keys()
         bar.update(80, 'Idan Lite', 'מרענן את רשימת הערוצים')
         xbmc.executebuiltin('RunPlugin(plugin://plugin.video.idanplus/?mode=7)', True)
         xbmcgui.Window(10000).setProperty('idanlite.tick', str(time.time()))
@@ -146,6 +158,41 @@ def silence(flag):
         xbmcvfs.mkdirs(os.path.dirname(flag))
         with open(flag, 'w') as f:
             f.write('1')
+
+
+def clock_24(flag):
+    """Show 24-hour times everywhere in Kodi, once. The viewer can change it in Kodi's regional settings."""
+    if not os.path.exists(flag) and rpc('Settings.SetSettingValue', setting='locale.use24hourclock', value='24hours'):
+        save()
+        xbmcvfs.mkdirs(os.path.dirname(flag))
+        with open(flag, 'w') as f:
+            f.write('1')
+
+
+def plain_rows(flag):
+    """Idan Plus colours its rows orange and yellow, unreadable on the blue bar, and adds a sorting row to the
+    favourites that makes an empty list look full. Change that once; its settings can bring them back."""
+    if os.path.exists(flag):
+        return
+    idan = xbmcaddon.Addon('plugin.video.idanplus')
+    for name in ('chColor', 'prColor', 'timesColor'):
+        idan.setSetting(name, 'none')
+    idan.setSetting('showFavSort', 'false')
+    xbmcvfs.mkdirs(os.path.dirname(flag))
+    with open(flag, 'w') as f:
+        f.write('1')
+
+
+def channel_keys():
+    path = xbmcvfs.translatePath(KEYMAP)
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            if f.read() == KEYS:
+                return
+    xbmcvfs.mkdirs(os.path.dirname(path))
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(KEYS)
+    xbmc.executebuiltin('Action(reloadkeymaps)')
 
 
 def hide_parent_row(flag):
