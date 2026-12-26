@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addons>
+<addon id="plugin.video.idanlite" name="Idan Lite Helper" version="0.4.1" provider-name="local">
+	<requires>
+		<import addon="xbmc.python" version="3.0.0"/>
+		<import addon="plugin.video.idanplus" version="4.0.0"/>
+		<import addon="resource.language.he_il" version="11.0.0"/>
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="plugin.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.service" library="service.py"/>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="he_IL">מספק למעטפת Idan Lite ערוצים ולוח שידורים מעידן+ פלוס</summary>
+		<summary lang="en_GB">Feeds the Idan Lite skin with channels and TV guide data from Idan Plus</summary>
+		<license>GPL-2.0-only</license>
+	</extension>
+</addon>
+<addon id="skin.idanlite" version="0.4.1" name="Idan Lite" provider-name="local">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.idanlite" version="0.4.1"/>
+		<import addon="resource.language.he_il" version="11.0.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="he_IL">מעטפת קלה לעידן+ פלוס</summary>
+		<description lang="he_IL">ערוצי שידור חי ו-VOD מעידן+ פלוס, בעברית ומימין לשמאל. מבוססת על Estuary.</description>
+		<summary lang="en_GB">Lite skin for Idan Plus</summary>
+		<description lang="en_GB">Live channels and VOD from Idan Plus. Based on Estuary by phil65 and Ichabod Fletchman (Team Kodi).</description>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+	</extension>
+</addon>
+<addon id="repository.idanlite" name="Idan Lite" version="1.0.0" provider-name="odtabhome">
+	<requires>
+		<import addon="xbmc.addon" version="12.0.0"/>
+		<import addon="xbmc.python" version="3.0.0"/>
+	</requires>
+	<extension point="xbmc.addon.repository">
+		<!-- The skin and its helper -->
+		<dir>
+			<info>https://odtabhome.github.io/kodi-skin-idanlite/repo/addons.xml</info>
+			<checksum>https://odtabhome.github.io/kodi-skin-idanlite/repo/addons.xml.md5</checksum>
+			<datadir>https://odtabhome.github.io/kodi-skin-idanlite/repo</datadir>
+		</dir>
+		<!-- Idan Plus, from its author's own repository -->
+		<dir>
+			<info>https://raw.githubusercontent.com/Fishenzon/repo/master/addons.xml</info>
+			<checksum>https://raw.githubusercontent.com/Fishenzon/repo/master/addons.xml.md5</checksum>
+			<datadir>https://raw.githubusercontent.com/Fishenzon/repo/master/zips</datadir>
+		</dir>
+	</extension>
+	<extension point="xbmc.service" library="install.py"/>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="he_IL">התקנה של Idan Lite: ערוצים, VOD ולוח שידורים בעברית</summary>
+		<summary lang="en_GB">Installs Idan Lite: Israeli channels, VOD and TV guide in Hebrew</summary>
+		<license>GPL-2.0-only</license>
+		<assets>
+			<icon>icon.png</icon>
+		</assets>
+	</extension>
+</addon>
+</addons>

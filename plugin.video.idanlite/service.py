@@ -198,6 +198,7 @@ def main():
     flag = os.path.join(MINE, 'hebrew_set')
     seen, refreshed, asked, focused, started = None, 0, False, False, time.time()
     next_round = 0
+    calm_since = 0
     while not monitor.abortRequested():
         opening = player.check()
         if time.time() < next_round and not monitor.waitForAbort(0.5 if opening else 1):
@@ -214,7 +215,14 @@ def main():
             seen, refreshed = current, now
             HOME.setProperty('idanlite.tick', str(int(now)))
         if xbmc.getSkinDir() == SKIN:
-            use_hebrew(flag)
+            # Changing the language reloads the whole interface, which can crash Kodi while
+            # the skin itself is still loading, so wait for a settled home screen.
+            if not xbmc.getCondVisibility('Window.IsActive(home) + !System.HasActiveModalDialog'):
+                calm_since = 0
+            elif not calm_since:
+                calm_since = now
+            elif now - calm_since > 5:
+                use_hebrew(flag)
             hide_parent_row(os.path.join(MINE, 'parent_row_set'))
             # The list is empty while the home screen opens, so it cannot take the focus by itself.
             if not focused and xbmc.getCondVisibility(
