@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
-<addon id="plugin.video.idanlite" name="Idan Lite Helper" version="0.4.1" provider-name="local">
+<addon id="plugin.video.idanlite" name="Idan Lite Helper" version="0.4.2" provider-name="local">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="plugin.video.idanplus" version="4.0.0"/>
@@ -15,6 +15,9 @@
 		<summary lang="he_IL">מספק למעטפת Idan Lite ערוצים ולוח שידורים מעידן+ פלוס</summary>
 		<summary lang="en_GB">Feeds the Idan Lite skin with channels and TV guide data from Idan Plus</summary>
 		<license>GPL-2.0-only</license>
+		<assets>
+			<icon>resources/icon.png</icon>
+		</assets>
 	</extension>
 </addon>
 <addon id="skin.idanlite" version="0.4.1" name="Idan Lite" provider-name="local">
@@ -39,7 +42,7 @@
 		</assets>
 	</extension>
 </addon>
-<addon id="repository.idanlite" name="Idan Lite" version="1.0.0" provider-name="odtabhome">
+<addon id="repository.idanlite" name="Idan Lite" version="1.0.1" provider-name="odtabhome">
 	<requires>
 		<import addon="xbmc.addon" version="12.0.0"/>
 		<import addon="xbmc.python" version="3.0.0"/>
@@ -47,9 +50,9 @@
 	<extension point="xbmc.addon.repository">
 		<!-- The skin and its helper -->
 		<dir>
-			<info>https://odtabhome.github.io/repo/addons.xml</info>
-			<checksum>https://odtabhome.github.io/repo/addons.xml.md5</checksum>
-			<datadir>https://odtabhome.github.io/repo</datadir>
+			<info>https://raw.githubusercontent.com/odtabhome/odtabhome.github.io/main/docs/repo/addons.xml</info>
+			<checksum>https://raw.githubusercontent.com/odtabhome/odtabhome.github.io/main/docs/repo/addons.xml.md5</checksum>
+			<datadir>https://raw.githubusercontent.com/odtabhome/odtabhome.github.io/main/docs/repo</datadir>
 		</dir>
 		<!-- Idan Plus, from its author's own repository -->
 		<dir>
