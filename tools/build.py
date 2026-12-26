@@ -12,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
 ADDONS = ('plugin.video.idanlite', 'skin.idanlite')
 REPO = 'repository.idanlite'
+KEEP = 3   # versions of each add-on to leave online
 PAGE = """<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -52,14 +53,16 @@ def manifest(name):
 
 
 def main():
-    if DOCS.exists():
-        shutil.rmtree(DOCS)
     listing = []
     for name in ADDONS + (REPO,):
         text, version = manifest(name)
         listing.append(text)
         pack(name, DOCS / 'repo' / name / f'{name}-{version}.zip')
-        print(name, version)
+        # A device may still have yesterday's list, which points at the previous files.
+        zips = sorted((DOCS / 'repo' / name).glob('*.zip'), key=lambda z: [int(n) for n in re.findall(r'\d+', z.stem)])
+        for old in zips[:-KEEP]:
+            old.unlink()
+        print(name, version, 'online:', len(zips[-KEEP:]))
         for icon in ('icon.png', 'resources/icon.png', 'resources/fanart.jpg'):
             if (ROOT / name / icon).exists():
                 target = DOCS / 'repo' / name / icon

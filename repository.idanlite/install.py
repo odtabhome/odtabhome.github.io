@@ -89,6 +89,13 @@ def wait(seconds, until):
     return False
 
 
+def update_automatically():
+    """Without this Kodi neither installs updates nor refreshes its lists. It covers all add-ons."""
+    if setting('general.addonupdates') != 0:
+        rpc('Settings.SetSettingValue', setting='general.addonupdates', value=0)
+        save()
+
+
 def install():
     """Kodi asks the viewer to confirm, then brings the skin and everything it needs.
     True when installed, False if the viewer said no, None if it could not be downloaded."""
@@ -179,6 +186,7 @@ def main():
             with open(KEEP_OTHER, 'w') as f:
                 f.write('1')
             return
+    update_automatically()
     result = has(SKIN) or install()
     if result is False:
         finish()
