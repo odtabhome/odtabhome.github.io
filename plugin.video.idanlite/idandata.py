@@ -75,6 +75,7 @@ def live_channels(folder, now=None):
             'name': name_of(channel),
             'logo': logo_of(channel, folder),
             'url': play_url(channel_id, channel, folder),
+            'tvg': tvg,
             'now': current,
             'next': following,
             'variants': [(label, play_url(cid, ch, folder)) for _, _, label, cid, ch in members[1:]],

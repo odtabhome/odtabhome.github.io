@@ -39,26 +39,37 @@
 			<width>130</width>
 			<include>IdanLiteNavButton</include>
 			<label>VOD</label>
-			<onleft>203</onleft>
+			<onleft>209</onleft>
 			<onright>201</onright>
 			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
 			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
 			<onfocus>SetProperty(idanlite.tab,vod,home)</onfocus>
 			<onclick>SetFocus(60,3)</onclick>
 		</control>
+		<control type="button" id="209">
+			<left>1326</left>
+			<width>200</width>
+			<include>IdanLiteNavButton</include>
+			<label>לוח שידורים</label>
+			<onleft>203</onleft>
+			<onright>202</onright>
+			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
+			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=guide)</onclick>
+		</control>
 		<control type="button" id="203">
-			<left>1306</left>
+			<left>1096</left>
 			<width>220</width>
 			<include>IdanLiteNavButton</include>
 			<label>המשך צפייה</label>
 			<onleft>204</onleft>
-			<onright>202</onright>
+			<onright>209</onright>
 			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
 			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
 			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=27,return)</onclick>
 		</control>
 		<control type="button" id="204">
-			<left>1126</left>
+			<left>916</left>
 			<width>170</width>
 			<include>IdanLiteNavButton</include>
 			<label>מועדפים</label>
@@ -69,7 +80,7 @@
 			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=10,return)</onclick>
 		</control>
 		<control type="button" id="205">
-			<left>976</left>
+			<left>766</left>
 			<width>140</width>
 			<include>IdanLiteNavButton</include>
 			<label>חיפוש</label>
@@ -80,7 +91,7 @@
 			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=4,return)</onclick>
 		</control>
 		<control type="button" id="206">
-			<left>816</left>
+			<left>606</left>
 			<width>150</width>
 			<include>IdanLiteNavButton</include>
 			<label>הגדרות</label>
@@ -91,7 +102,7 @@
 			<onclick>ActivateWindow(Settings)</onclick>
 		</control>
 		<control type="button" id="207">
-			<left>586</left>
+			<left>376</left>
 			<width>220</width>
 			<include>IdanLiteNavButton</include>
 			<label>עריכת ערוצים</label>
@@ -102,7 +113,7 @@
 			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage)</onclick>
 		</control>
 		<control type="button" id="208">
-			<left>446</left>
+			<left>236</left>
 			<width>130</width>
 			<include>IdanLiteNavButton</include>
 			<label>יציאה</label>

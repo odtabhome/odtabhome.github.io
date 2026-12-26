@@ -85,7 +85,7 @@
 								<align>center</align>
 								<aligny>center</aligny>
 								<label>$INFO[ListItem.Label]</label>
-								<textcolor>lightgrey</textcolor>
+								<textcolor>grey</textcolor>
 							</control>
 						</itemlayout>
 						<focusedlayout height="50" width="368">

@@ -9,6 +9,7 @@ import xbmcgui
 import xbmcplugin
 import xbmcvfs
 
+import guide
 import idandata
 import picker
 import prefs
@@ -181,6 +182,8 @@ elif ARGS.get('do') == 'hide_vod':
     hide_vod(ARGS['id'])
 elif ARGS.get('do') == 'manage_vod':
     manage_vod()
+elif ARGS.get('do') == 'guide':
+    guide.show(prefs.arrange(idandata.live_channels(idan_folder()), prefs.load(MINE)), idandata.load(idan_folder(), 'epg.json'))
 elif ARGS.get('do') == 'nothing':
     pass
 elif ARGS.get('view') == 'vod':
