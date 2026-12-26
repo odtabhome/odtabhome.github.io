@@ -178,6 +178,7 @@
 				<label>$VAR[SeekLabel]</label>
 				<font>font13</font>
 				<shadowcolor>black</shadowcolor>
+				<visible>String.IsEmpty(Window(Home).Property(idanlite.behind)) | !Window.IsActive(videoosd)</visible>
 			</control>
 			<control type="group">
 				<visible>VideoPlayer.Content(LiveTV)</visible>

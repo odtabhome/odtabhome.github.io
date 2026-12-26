@@ -400,7 +400,7 @@
 				<align>right</align>
 				<font>font27</font>
 				<textcolor>il_muted</textcolor>
-				<label>אישור פותח את הלוח המלא</label>
+				<label>אישור על ערוץ מפעיל אותו  ·  אישור על הכפתור לוח שידורים פותח את הלוח המלא</label>
 			</control>
 		</control>
 		<include content="IdanLiteTabList">

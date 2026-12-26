@@ -33,6 +33,16 @@
 				<label>$VAR[OSDHelpTextVar]</label>
 				<shadowcolor>black</shadowcolor>
 			</control>
+			<control type="label">
+				<left>760</left>
+				<top>90</top>
+				<width>640</width>
+				<height>76</height>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textcolor>il_muted</textcolor>
+				<label>$INFO[Window(Home).Property(idanlite.behind)]</label>
+			</control>
 			<control type="group" id="200">
 				<include>Animation_BottomSlide</include>
 				<control type="grouplist" id="201">
@@ -105,6 +115,19 @@
 						<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
 						<onclick condition="!Player.Paused">PlayerControl(Forward)</onclick>
 						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv)</visible>
+					</control>
+					<control type="button" id="1160">
+						<width>300</width>
+						<height>76</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>font30_title</font>
+						<label>חזרה לשידור חי</label>
+						<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+						<texturenofocus colordiffuse="il_tile">colors/white.png</texturenofocus>
+						<onclick>NotifyAll(idanlite,live)</onclick>
+						<onclick>SetFocus(603)</onclick>
+						<visible>!String.IsEmpty(Window(Home).Property(idanlite.behind))</visible>
 					</control>
 					<control type="radiobutton" id="607">
 						<include content="OSDButton">

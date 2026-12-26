@@ -4,7 +4,6 @@ import sys
 import time
 from urllib.parse import parse_qsl, quote_plus, urlencode
 
-import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcplugin
@@ -125,7 +124,7 @@ def live():
 
 
 def guide_rows():
-    """What is on each channel now, next and after that. Choosing one opens the full guide."""
+    """What is on each channel now, next and after that. Choosing one plays it."""
     folder = idan_folder()
     guide_data = idandata.load(folder, 'epg.json')
     now = time.time()
@@ -135,7 +134,9 @@ def guide_rows():
             coming = [None] + coming[:2]
         item = xbmcgui.ListItem(row['name'], offscreen=True)
         item.setArt({'thumb': row['logo'], 'icon': row['logo']})
-        item.setProperty('IsPlayable', 'false')
+        item.setProperty('IsPlayable', 'true')
+        item.getVideoInfoTag().setTitle(row['name'])
+        item.addContextMenuItems([('לוח השידורים המלא', 'RunPlugin({}?do=guide)'.format(ME))])
         for place, show in zip(('now', 'next', 'later'), coming):
             item.setProperty(place, show['name'].strip() if show else 'אין מידע')
             if show:
@@ -143,7 +144,7 @@ def guide_rows():
         if coming[0]:
             length = max(1, coming[0]['end'] - coming[0]['start'])
             item.setProperty('progress', str(int(100 * (now - coming[0]['start']) / length)))
-        xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=open_guide&from=' + quote_plus(row['id']), item, False)
+        xbmcplugin.addDirectoryItem(HANDLE, ME + '?play=' + quote_plus(row['id']), item, False)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
@@ -213,10 +214,6 @@ elif ARGS.get('do') == 'repair':
     upkeep.repair()
 elif ARGS.get('do') == 'update':
     upkeep.check_updates()
-elif ARGS.get('do') == 'open_guide':
-    # Kodi opens a list row as if it were a video and waits for this script to end. Choosing a channel while it
-    # still waits would make Kodi quit (two "busy" windows at once), so let go of it before opening the guide.
-    xbmc.executebuiltin('RunPlugin({}?do=guide)'.format(ME))
 elif ARGS.get('do') == 'guide':
     guide.show(prefs.arrange(idandata.live_channels(idan_folder()), prefs.load(MINE)), idandata.load(idan_folder(), 'epg.json'))
 elif ARGS.get('do') == 'nothing':

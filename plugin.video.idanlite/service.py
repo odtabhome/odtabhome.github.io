@@ -27,10 +27,20 @@ START_LIMIT = 25    # seconds to wait for a picture before trying the next backu
 WATCHED_AFTER = 10  # seconds of viewing before a channel counts as recently watched
 STABLE_AFTER = 60   # seconds of playback after which a later drop gets a full new round of attempts
 ZAP_AFTER = 1.5     # seconds after the last channel button press before the channel opens
+BEHIND_FROM = 30    # seconds behind the broadcast before the viewer is told
 BUSY = 'Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)'
 WATCHING = '[Window.IsActive(fullscreenvideo) | Window.IsActive(videoosd)] + ![{}]'.format(BUSY)
 LIST_READY = 'Window.IsActive(videoosd) + Integer.IsGreater(Container(1150).NumItems,0)'
 REMEMBER_FOR = 1800  # seconds to go straight to a backup that worked, before trying the main link again
+
+
+def delay_text(seconds):
+    minutes = int(seconds // 60)
+    if minutes < 1:
+        return 'באיחור של פחות מדקה'
+    if minutes < 3:
+        return 'באיחור של ' + ('דקה', 'שתי דקות')[minutes - 1]
+    return 'באיחור של {} דקות'.format(minutes) if minutes < 60 else 'באיחור של יותר משעה'
 
 
 class Player(xbmc.Player):
@@ -56,11 +66,16 @@ class Player(xbmc.Player):
         self.moves = 0        # channel button presses the list on screen has not followed yet
         self.moves_until = 0
         self.picked = None    # the row those presses reached, and when
+        self.edge = None      # how far from the end of the stream the live picture normally is
+        self.paused_at = 0
+        self.measured = 0
 
     def onAVStarted(self):
         path = xbmc.getInfoLabel('Player.FilenameAndPath')
         lite = path.startswith(LITE_PLAY)
         self.tuning = 0
+        self.edge, self.paused_at = None, 0
+        HOME.clearProperty('idanlite.behind')
         if lite:
             self.channel = unquote_plus(path[len(LITE_PLAY):])
         if self.card_until and not self.zap:
@@ -95,6 +110,7 @@ class Player(xbmc.Player):
     def onPlayBackStopped(self):
         HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
+        HOME.clearProperty('idanlite.behind')
         if self.started:   # stopped by the viewer, or replaced by another channel
             self.attempt = None
             self.started = 0
@@ -102,17 +118,55 @@ class Player(xbmc.Player):
     def onPlayBackEnded(self):
         HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
+        HOME.clearProperty('idanlite.behind')
         if self.started:   # live channels do not end by themselves
             self.failed = True
 
     def onPlayBackError(self):
         HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
+        HOME.clearProperty('idanlite.behind')
         self.failed = True
+
+    def onPlayBackPaused(self):
+        self.paused_at = time.time()
+
+    def onPlayBackResumed(self):
+        self.paused_at = 0
+
+    def measure(self):
+        """After a pause or a rewind, tell the skin how far behind the broadcast the viewer is."""
+        now = time.time()
+        if now - self.measured < 1:
+            return
+        self.measured = now
+        text = ''
+        if HOME.getProperty('idanlite.live') and self.isPlaying() and xbmc.getCondVisibility('Player.SeekEnabled'):
+            try:
+                gap = self.getTotalTime() - self.getTime()
+            except RuntimeError:   # just stopped
+                return
+            if self.getTotalTime() > 0:
+                if self.paused_at:   # the stream's length stands still too
+                    gap += now - self.paused_at
+                self.edge = gap if self.edge is None else min(self.edge, gap)
+                if gap - self.edge >= BEHIND_FROM:
+                    text = delay_text(gap - self.edge)
+        if text != HOME.getProperty('idanlite.behind'):
+            HOME.setProperty('idanlite.behind', text)
+
+    def go_live(self):
+        if self.edge is not None and self.isPlaying():
+            self.seekTime(self.getTotalTime() - self.edge)
+            if xbmc.getCondVisibility('Player.Paused'):
+                self.pause()
 
     def key(self, name):
         """A channel button. It opens the channel list and moves in it, and the channel opens once the viewer
         stops pressing. Holding the button only opens the list."""
+        if name == 'live':
+            self.go_live()
+            return
         up = name.endswith('up')
         if not (HOME.getProperty('idanlite.live') or self.zap or time.time() < self.tuning):
             xbmc.executebuiltin('Action({})'.format('StepForward' if up else 'StepBack'))
@@ -357,6 +411,7 @@ def main():
             if monitor.waitForAbort(0.2):
                 return True
             title.follow()
+            player.measure()
             if player.due():
                 break
         return False
