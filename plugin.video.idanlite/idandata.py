@@ -50,10 +50,10 @@ def now_next(programmes, now):
     return (upcoming + [None, None])[0], (upcoming + [None, None])[1]
 
 
-def live_channels(folder, now=None):
+def live_channels(folder, now=None, programmes=True):
     """Visible TV channels in order. Backups and accessible versions are folded into 'variants'."""
     now = now or time.time()
-    guide = load(folder, 'epg.json')
+    guide = load(folder, 'epg.json') if programmes else {}   # a big file, slow to read on a TV
     groups = {}
     for channel_id, channel in load(folder, 'displayChannels.json').items():
         index = channel.get('my_index', channel.get('index', 0))
@@ -86,7 +86,7 @@ def live_channels(folder, now=None):
 
 def sources(folder, channel_id):
     """Name and links to try for a channel: the main one, then its backups in order."""
-    for row in live_channels(folder):
+    for row in live_channels(folder, programmes=False):
         if row['id'] == channel_id:
             return row['name'], [row['url']] + [url for label, url in row['variants'] if label.startswith('גיבוי')]
     return '', []

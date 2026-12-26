@@ -53,8 +53,8 @@
 					<itemgap>10</itemgap>
 					<scrolltime tween="sine">200</scrolltime>
 					<orientation>horizontal</orientation>
-					<onup condition="Player.SeekEnabled">87</onup>
-					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
+					<onup condition="Player.SeekEnabled + String.IsEmpty(Window(Home).Property(idanlite.short))">87</onup>
+					<onup condition="[!Player.SeekEnabled | !String.IsEmpty(Window(Home).Property(idanlite.short))] + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 					<ondown>noop</ondown>
 					<onleft>70048</onleft>
 					<onright>804</onright>
@@ -71,12 +71,12 @@
 						</include>
 						<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
 						<onclick condition="!Player.Paused">PlayerControl(Rewind)</onclick>
-						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv)</visible>
+						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv) + String.IsEmpty(Window(Home).Property(idanlite.short))</visible>
 					</control>
 					<control type="group" id="698">
 						<width>76</width>
 						<height>76</height>
-						<visible>Player.PauseEnabled</visible>
+						<visible>Player.PauseEnabled + String.IsEmpty(Window(Home).Property(idanlite.short))</visible>
 						<control type="button" id="602">
 							<left>0</left>
 							<top>0</top>
@@ -88,8 +88,8 @@
 							<texturenofocus />
 							<onleft>601</onleft>
 							<onright>603</onright>
-							<onup condition="Player.SeekEnabled">87</onup>
-					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
+							<onup condition="Player.SeekEnabled + String.IsEmpty(Window(Home).Property(idanlite.short))">87</onup>
+					<onup condition="[!Player.SeekEnabled | !String.IsEmpty(Window(Home).Property(idanlite.short))] + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 							<ondown>noop</ondown>
 							<onclick>PlayerControl(Play)</onclick>
 						</control>
@@ -114,7 +114,7 @@
 						</include>
 						<onclick condition="Player.Paused">PlayerControl(Play)</onclick>
 						<onclick condition="!Player.Paused">PlayerControl(Forward)</onclick>
-						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv)</visible>
+						<visible>Player.SeekEnabled + !VideoPlayer.Content(livetv) + String.IsEmpty(Window(Home).Property(idanlite.short))</visible>
 					</control>
 					<control type="button" id="1160">
 						<width>300</width>
@@ -167,8 +167,8 @@
 					<itemgap>10</itemgap>
 					<scrolltime tween="sine">200</scrolltime>
 					<orientation>horizontal</orientation>
-					<onup condition="Player.SeekEnabled">87</onup>
-					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
+					<onup condition="Player.SeekEnabled + String.IsEmpty(Window(Home).Property(idanlite.short))">87</onup>
+					<onup condition="[!Player.SeekEnabled | !String.IsEmpty(Window(Home).Property(idanlite.short))] + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 					<ondown condition="Control.HasFocus(70043)">11104</ondown>
 					<ondown condition="Control.HasFocus(704)">12104</ondown>
 					<ondown condition="Control.HasFocus(255)">13103</ondown>
@@ -270,7 +270,7 @@
 				<animation type="WindowClose" condition="Window.IsVisible(fullscreeninfo)" reversible="False">
 					<effect type="fade" start="100" end="0" time="300"/>
 				</animation>
-				<visible>Player.SeekEnabled</visible>
+				<visible>Player.SeekEnabled + String.IsEmpty(Window(Home).Property(idanlite.short))</visible>
 				<control type="button" id="87">
 					<include>HiddenObject</include>
 					<onup condition="String.IsEmpty(Window(Home).Property(idanlite.live))">200</onup>

@@ -24,6 +24,9 @@ KEYS = '<keymap>{}</keymap>'.format(''.join(
     '<pageup mod="longpress">NotifyAll(idanlite,hold_up)</pageup>'
     '<pagedown mod="longpress">NotifyAll(idanlite,hold_down)</pagedown>'
     '</keyboard></{0}>'.format(window) for window in ('FullscreenVideo', 'VideoOSD', 'BusyDialog')))
+PACKAGES = 'special://home/addons/packages/'
+PICTURES = 'special://profile/Thumbnails/'
+PICTURES_LIMIT = 100 * 1024 * 1024
 MISSING_TEXT = 'משלים רכיבים אחרי העדכון'
 MINE = xbmcvfs.translatePath('special://profile/addon_data/plugin.video.idanlite/')
 
@@ -235,3 +238,24 @@ def hide_parent_row(flag):
         xbmcvfs.mkdirs(os.path.dirname(flag))
         with open(flag, 'w') as f:
             f.write('1')
+
+
+def tidy():
+    """Keep Kodi small on a TV: remove the install files of add-ons that are already installed, which Kodi keeps,
+    and when its saved pictures pass the limit, the half that was not shown for the longest time."""
+    folder = xbmcvfs.translatePath(PACKAGES)
+    for name in os.listdir(folder) if os.path.isdir(folder) else ():
+        path, addon = os.path.join(folder, name), re.match(r'(.+?)-\d.*\.zip$', name)
+        try:   # a day old, so never one that is being installed
+            if addon and enabled(addon.group(1)) is not None and time.time() - os.path.getmtime(path) > 86400:
+                os.remove(path)
+        except OSError as error:
+            xbmc.log('idanlite: tidy: {!r}'.format(error), xbmc.LOGWARNING)
+    size = 0
+    for place, _, names in os.walk(xbmcvfs.translatePath(PICTURES)):
+        size += sum(os.path.getsize(os.path.join(place, name)) for name in names)
+    if size > PICTURES_LIMIT:
+        found = (rpc('Textures.GetTextures', properties=['sizes']) or {}).get('textures') or []
+        found.sort(key=lambda t: max([s.get('lastused') or '' for s in t.get('sizes') or []] or ['']))
+        for picture in found[:len(found) // 2]:
+            rpc('Textures.RemoveTexture', textureid=picture['textureid'])

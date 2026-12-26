@@ -13,6 +13,7 @@ import xbmcvfs
 import idandata
 import nextup
 import prefs
+import ready
 import trail
 import upkeep
 
@@ -27,6 +28,7 @@ START_LIMIT = 25    # seconds to wait for a picture before trying the next backu
 WATCHED_AFTER = 10  # seconds of viewing before a channel counts as recently watched
 STABLE_AFTER = 60   # seconds of playback after which a later drop gets a full new round of attempts
 ZAP_AFTER = 1.5     # seconds after the last channel button press before the channel opens
+PAUSE_FROM = 300    # seconds of video a channel must keep online for a pause to make sense
 BEHIND_FROM = 30    # seconds behind the broadcast before the viewer is told
 BUSY = 'Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)'
 WATCHING = '[Window.IsActive(fullscreenvideo) | Window.IsActive(videoosd)] + ![{}]'.format(BUSY)
@@ -140,18 +142,22 @@ class Player(xbmc.Player):
         if now - self.measured < 1:
             return
         self.measured = now
-        text = ''
+        text = short = ''
         if HOME.getProperty('idanlite.live') and self.isPlaying() and xbmc.getCondVisibility('Player.SeekEnabled'):
             try:
                 gap = self.getTotalTime() - self.getTime()
             except RuntimeError:   # just stopped
                 return
-            if self.getTotalTime() > 0:
+            if 0 < self.getTotalTime() < PAUSE_FROM:
+                short = '1'
+            elif self.getTotalTime() > 0:
                 if self.paused_at:   # the stream's length stands still too
                     gap += now - self.paused_at
                 self.edge = gap if self.edge is None else min(self.edge, gap)
                 if gap - self.edge >= BEHIND_FROM:
                     text = delay_text(gap - self.edge)
+        if short != HOME.getProperty('idanlite.short'):
+            HOME.setProperty('idanlite.short', short)
         if text != HOME.getProperty('idanlite.behind'):
             HOME.setProperty('idanlite.behind', text)
 
@@ -297,7 +303,8 @@ class Player(xbmc.Player):
         self.quiet_since = 0
         if not self.attempt['retry']:
             self.tried = set()
-        self.tried.add(self.attempt['number'])
+        if not self.attempt.get('ready'):   # if an address found earlier fails, try the same link afresh
+            self.tried.add(self.attempt['number'])
 
     def check(self):
         """Called often from the main loop. Returns True while a channel is still opening."""
@@ -321,7 +328,7 @@ class Player(xbmc.Player):
                     HOME.setProperty('idanlite.tick', str(now))
                 return False
             if now - self.started > STABLE_AFTER:
-                self.tried = {self.attempt['number']}
+                self.tried = set() if self.attempt.get('ready') else {self.attempt['number']}
         elif not self.failed:
             error = xbmc.getCondVisibility('Window.IsActive(okdialog)')
             busy = xbmc.getCondVisibility('Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)')
@@ -340,17 +347,20 @@ class Player(xbmc.Player):
     def next_link(self):
         attempt, self.attempt, self.failed, self.started = self.attempt, None, False, 0
         self.good.pop(attempt['id'], None)
+        if attempt.get('ready'):
+            ready.reject(attempt['id'])
         left = [n for n in range(attempt['count']) if n not in self.tried]
         xbmc.log('idanlite: {} link {} failed, left {}'.format(attempt['id'], attempt['number'], left), xbmc.LOGINFO)
         if not left:
             return   # Kodi's own error message stays on screen
         xbmc.executebuiltin('Dialog.Close(okdialog,true)')
-        xbmcgui.Dialog().notification(attempt['name'], 'עובר לשידור גיבוי', xbmcgui.NOTIFICATION_INFO, 3000, False)
+        if left[0]:
+            xbmcgui.Dialog().notification(attempt['name'], 'עובר לשידור גיבוי', xbmcgui.NOTIFICATION_INFO, 3000, False)
         if xbmc.getCondVisibility('Window.IsActive(busydialog)'):
             xbmc.executebuiltin('Action(Back,busydialog)')   # still opening: cancel it properly
         if self.isPlaying():
             xbmc.executebuiltin('PlayerControl(Stop)')
-        self.waiting = dict(attempt, number=left[0], retry=True, since=time.time())
+        self.waiting = dict(attempt, number=left[0], retry=True, ready=False, since=time.time())
         self.idle_since = 0
 
     def start_backup(self):
@@ -380,13 +390,17 @@ class Player(xbmc.Player):
 
 
 class Monitor(xbmc.Monitor):
-    def __init__(self, player):
+    def __init__(self, player, finder):
         super().__init__()
-        self.player = player
+        self.player, self.finder = player, finder
 
     def onNotification(self, sender, method, data):
         if sender == 'idanlite':
-            self.player.key(method.rpartition('.')[2])
+            name = method.rpartition('.')[2]
+            if name == 'find':
+                self.finder.ask(json.loads(data))
+            else:
+                self.player.key(name)
 
 
 def stamps(folder):
@@ -401,8 +415,13 @@ def stamps(folder):
 
 def main():
     player = Player()
-    monitor = Monitor(player)
+    finder = ready.Finder(LITE_PLAY)
+    monitor = Monitor(player, finder)
     title = trail.Trail()
+
+    def channels():
+        rows = idandata.live_channels(folder, programmes=False)
+        return [row['id'] for row in prefs.arrange(rows, prefs.load(MINE))]
 
     def pause(seconds):
         """Wait, but keep the VOD title and the channel buttons quick. True when Kodi is closing."""
@@ -412,10 +431,19 @@ def main():
                 return True
             title.follow()
             player.measure()
+            try:
+                finder.follow()
+                if not player.waiting and not (player.attempt and not player.started) \
+                        and not xbmc.getCondVisibility(BUSY):
+                    finder.round(channels)   # never while a channel is opening
+            except Exception as error:   # only a shortcut: it must never stop the rest of this service
+                finder.next_round = time.time() + 60
+                xbmc.log('idanlite: finder: {!r}'.format(error), xbmc.LOGWARNING)
             if player.due():
                 break
         return False
 
+    tidied = False
     updated = upkeep.updated(os.path.join(MINE, 'version'))
     upkeep.enable_parts()
     upkeep.channel_keys()
@@ -452,6 +480,9 @@ def main():
                 if updated:
                     updated = False
                     upkeep.after_update()
+                elif not tidied:
+                    tidied = True
+                    upkeep.tidy()
             upkeep.hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
             upkeep.silence(os.path.join(MINE, 'sounds_off'))
             upkeep.clock_24(os.path.join(MINE, 'clock_24_set'))

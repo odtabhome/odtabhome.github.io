@@ -4,16 +4,17 @@ import sys
 import time
 from urllib.parse import parse_qsl, quote_plus, urlencode
 
+import xbmc
 import xbmcaddon
 import xbmcgui
 import xbmcplugin
 import xbmcvfs
 
-import guide
 import idandata
-import picker
 import prefs
-import upkeep
+import ready
+
+# guide, picker and upkeep are only loaded where they are needed: on a TV that shortens the wait for a channel.
 
 HANDLE = int(sys.argv[1])
 IMAGES = 'https://raw.githubusercontent.com/Fishenzon/repo/master/plugin.video.idanplus/images/'
@@ -45,6 +46,21 @@ def idan_folder():
     return xbmcvfs.translatePath(xbmcaddon.Addon(idandata.IDAN).getAddonInfo('profile'))
 
 
+def address(channel_id):
+    """The channel's address from the service, which has Idan Plus loaded and often found it already."""
+    found, end = ready.known(channel_id), time.time() + 10
+    if found is None and not xbmcgui.Window(10000).getProperty(ready.STUCK):
+        rpc = {'jsonrpc': '2.0', 'id': 1, 'method': 'JSONRPC.NotifyAll',
+               'params': {'sender': 'idanlite', 'message': 'find', 'data': channel_id}}
+        xbmc.executeJSONRPC(json.dumps(rpc))
+        while found is None and time.time() < end:
+            xbmc.sleep(50)
+            found = ready.known(channel_id)
+        if found is None:
+            xbmcgui.Window(10000).setProperty(ready.STUCK, '1')
+    return found
+
+
 def play(channel_id):
     """Hand Kodi one of the channel's links. The service picks which, and moves on if it fails."""
     home = xbmcgui.Window(10000)
@@ -57,9 +73,18 @@ def play(channel_id):
         xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
         return
     number %= len(urls)
+    found = None if retry or number else address(channel_id)
     home.setProperty('idanlite.attempt', json.dumps({
-        'id': channel_id, 'name': name, 'number': number, 'count': len(urls), 'retry': retry, 'time': time.time()}))
-    xbmcplugin.setResolvedUrl(HANDLE, True, xbmcgui.ListItem(name, path=urls[number], offscreen=True))
+        'id': channel_id, 'name': name, 'number': number, 'count': len(urls), 'retry': retry, 'time': time.time(),
+        'ready': bool(found)}))
+    item = xbmcgui.ListItem(name, path=found['path'] if found else urls[number], offscreen=True)
+    if found:
+        item.getVideoInfoTag().setTitle(name)
+        item.setProperties(found['settings'])
+        if '.m3u8' in found['path']:
+            item.setMimeType('application/vnd.apple.mpegurl')
+            item.setContentLookup(False)   # one request less
+    xbmcplugin.setResolvedUrl(HANDLE, True, item)
 
 
 def refresh():
@@ -73,6 +98,7 @@ def hide(channel_id):
 
 
 def manage_live():
+    import picker
     hidden = picker.choose(idandata.live_channels(idan_folder()), prefs.load(MINE)['hidden'])
     if hidden is not None:
         prefs.change(MINE, hidden=hidden)
@@ -189,6 +215,7 @@ def hide_vod(channel_id):
 
 
 def manage_vod():
+    import picker
     hidden = picker.choose(vod_rows(), prefs.load(MINE)['hidden_vod'], 'בחירת ערוצי VOD')
     if hidden is not None:
         prefs.change(MINE, hidden_vod=hidden)
@@ -211,10 +238,13 @@ elif ARGS.get('do') == 'manage_live':
 elif ARGS.get('do') == 'order':
     order()
 elif ARGS.get('do') == 'repair':
+    import upkeep
     upkeep.repair()
 elif ARGS.get('do') == 'update':
+    import upkeep
     upkeep.check_updates()
 elif ARGS.get('do') == 'guide':
+    import guide
     guide.show(prefs.arrange(idandata.live_channels(idan_folder()), prefs.load(MINE)), idandata.load(idan_folder(), 'epg.json'))
 elif ARGS.get('do') == 'nothing':
     pass
