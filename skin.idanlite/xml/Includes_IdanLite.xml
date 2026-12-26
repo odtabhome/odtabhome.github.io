@@ -145,6 +145,7 @@
 			<width>424</width>
 			<height>190</height>
 			<texture colordiffuse="il_tile">colors/white.png</texture>
+			<visible>String.IsEmpty(ListItem.Property(skip))</visible>
 		</control>
 		<control type="image">
 			<left>32</left>

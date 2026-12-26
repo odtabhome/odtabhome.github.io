@@ -74,9 +74,12 @@ def manage():
     dialog = xbmcgui.Dialog()
     recent = prefs.load(MINE)['order'] == 'recent'
     choice = dialog.select('עריכת ערוצים', [
-        'בחירת הערוצים שיוצגו',
+        'בחירת ערוצי השידור החי',
+        'בחירת ערוצי VOD',
         'סדר הרשימה: ' + ('נצפו לאחרונה' if recent else 'לפי מספר ערוץ')])
     if choice == 1:
+        manage_vod()
+    elif choice == 2:
         order = dialog.select('סדר הרשימה', ['נצפו לאחרונה', 'לפי מספר ערוץ'], preselect=0 if recent else 1)
         if order >= 0:
             prefs.change(MINE, order=('recent', 'number')[order])
@@ -120,22 +123,51 @@ def live():
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
+def vod_rows():
+    return [{'id': '{}:{}'.format(module, mode), 'name': name, 'logo': IMAGES + image, 'url': idandata.IDAN_URL + '?' + urlencode({
+        'name': name, 'url': quote_plus(url), 'mode': mode,
+        'iconimage': quote_plus(IMAGES + image), 'module': module, 'moredata': ''})} for name, module, mode, url, image in VOD]
+
+
 def vod():
-    tiles = []
-    for name, module, mode, url, image in VOD:
-        tiles.append((name, IMAGES + image, idandata.IDAN_URL + '?' + urlencode({
-            'name': name, 'url': quote_plus(url), 'mode': mode,
-            'iconimage': quote_plus(IMAGES + image), 'module': module, 'moredata': ''})))
-    tiles.append(('חיפוש', 'DefaultAddonsSearch.png', idandata.IDAN_URL + '?mode=4'))
-    # Kodi fills grids from the left, so reverse each row to read right to left.
-    ordered = []
+    hidden = prefs.load(MINE)['hidden_vod']
+    tiles = [row for row in vod_rows() if row['id'] not in hidden]
+    tiles.append({'id': '', 'name': 'חיפוש', 'logo': 'DefaultAddonsSearch.png', 'url': idandata.IDAN_URL + '?mode=4'})
+    # Kodi fills grids from the left, so reverse each row to read right to left. A short last row
+    # starts with empty tiles; "skip" is the first real tile's position, where the skin moves the focus.
     for start in range(0, len(tiles), COLUMNS):
-        ordered += reversed(tiles[start:start + COLUMNS])
-    for name, image, url in ordered:
-        item = xbmcgui.ListItem(name, offscreen=True)
-        item.setArt({'thumb': image, 'icon': image})
-        xbmcplugin.addDirectoryItem(HANDLE, url, item, True)
-    xbmcplugin.endOfDirectory(HANDLE)
+        row = tiles[start:start + COLUMNS]
+        empty = COLUMNS - len(row)
+        for number in range(empty):
+            item = xbmcgui.ListItem('', offscreen=True)
+            item.setProperty('skip', str(start + empty))
+            xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=nothing&n={}'.format(number), item, False)
+        for tile in reversed(row):
+            item = xbmcgui.ListItem(tile['name'], offscreen=True)
+            item.setArt({'thumb': tile['logo'], 'icon': tile['logo']})
+            menu = [('עריכת ערוצי VOD', 'RunPlugin({}?do=manage_vod)'.format(ME))]
+            if tile['id']:
+                menu.insert(0, ('הסרת הערוץ מהרשימה', 'RunPlugin({}?do=hide_vod&id={})'.format(ME, quote_plus(tile['id']))))
+            item.addContextMenuItems(menu)
+            xbmcplugin.addDirectoryItem(HANDLE, tile['url'], item, True)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def refresh_vod():
+    xbmcgui.Window(10000).setProperty('idanlite.vodtick', str(time.time()))
+
+
+def hide_vod(channel_id):
+    prefs.change(MINE, hidden_vod=prefs.load(MINE)['hidden_vod'] + [channel_id])
+    refresh_vod()
+    xbmcgui.Dialog().notification('הערוץ הוסר', 'אפשר להחזיר אותו דרך "עריכת ערוצים"', xbmcgui.NOTIFICATION_INFO, 4000, False)
+
+
+def manage_vod():
+    hidden = picker.choose(vod_rows(), prefs.load(MINE)['hidden_vod'], 'בחירת ערוצי VOD')
+    if hidden is not None:
+        prefs.change(MINE, hidden_vod=hidden)
+        refresh_vod()
 
 
 ARGS = dict(parse_qsl(sys.argv[2].lstrip('?')))
@@ -145,6 +177,12 @@ elif ARGS.get('do') == 'hide':
     hide(ARGS['id'])
 elif ARGS.get('do') == 'manage':
     manage()
+elif ARGS.get('do') == 'hide_vod':
+    hide_vod(ARGS['id'])
+elif ARGS.get('do') == 'manage_vod':
+    manage_vod()
+elif ARGS.get('do') == 'nothing':
+    pass
 elif ARGS.get('view') == 'vod':
     vod()
 else:

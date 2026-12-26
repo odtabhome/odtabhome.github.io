@@ -15,4 +15,11 @@
         <reset>Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)</reset>
         <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
     </timer>
+    <timer>
+        <name>idanlite_skip_empty_tile</name>
+        <description>Moves the focus off the empty tiles that right-align a short last VOD row</description>
+        <start>Window.IsActive(home) + Control.HasFocus(60) + !String.IsEmpty(Container(60).ListItem.Property(skip))</start>
+        <stop>!Control.HasFocus(60) | String.IsEmpty(Container(60).ListItem.Property(skip))</stop>
+        <onstart>SetFocus(60,$INFO[Container(60).ListItem.Property(skip)],absolute)</onstart>
+    </timer>
 </timers>

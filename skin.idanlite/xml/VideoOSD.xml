@@ -108,8 +108,9 @@
 						<include content="OSDButton">
 							<param name="texture" value="osd/fullscreen/buttons/next.png"/>
 						</include>
-						<onclick>PlayerControl(Next)</onclick>
-						<visible>Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | PVR.IsTimeShift</visible>
+						<onclick condition="String.IsEmpty(Window(Home).Property(idanlite.next))">PlayerControl(Next)</onclick>
+						<onclick condition="!String.IsEmpty(Window(Home).Property(idanlite.next))">PlayMedia($ESCINFO[Window(Home).Property(idanlite.next)])</onclick>
+						<visible>Player.HasSceneMarkers | Player.ChapterCount | Integer.IsGreater(Playlist.Length(video),1) | PVR.IsTimeShift | !String.IsEmpty(Window(Home).Property(idanlite.next))</visible>
 					</control>
 					<control type="radiobutton" id="608">
 						<textureradioonfocus colordiffuse="white">osd/fullscreen/buttons/record-white.png</textureradioonfocus>

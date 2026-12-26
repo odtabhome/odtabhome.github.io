@@ -3,14 +3,15 @@
 import xbmcaddon
 import xbmcgui
 
-LIST, COUNT, SAVE, NONE, ALL, CANCEL = 50, 10, 101, 102, 103, 104
+LIST, TITLE, COUNT, SAVE, NONE, ALL, CANCEL = 50, 11, 10, 101, 102, 103, 104
 BACK = (9, 10, 92)   # parent folder, previous menu, back
 
 
 class Picker(xbmcgui.WindowXMLDialog):
-    rows, hidden, result = (), (), None
+    rows, hidden, title, result = (), (), '', None
 
     def onInit(self):
+        self.getControl(TITLE).setLabel(self.title)
         # Asking Kodi about each row is slow, so the on/off state is kept here.
         self.shown = [row['id'] not in self.hidden for row in self.rows]
         self.items = []
@@ -42,7 +43,7 @@ class Picker(xbmcgui.WindowXMLDialog):
         elif control == SAVE:
             hidden = [row['id'] for row, on in zip(self.rows, self.shown) if not on]
             if len(hidden) == len(self.rows):
-                xbmcgui.Dialog().ok('בחירת ערוצים', 'צריך לבחור לפחות ערוץ אחד.')
+                xbmcgui.Dialog().ok(self.title, 'צריך לבחור לפחות ערוץ אחד.')
                 self.setFocusId(LIST)
                 return
             self.result = hidden
@@ -62,9 +63,9 @@ class Picker(xbmcgui.WindowXMLDialog):
             self.close()
 
 
-def choose(rows, hidden):
+def choose(rows, hidden, title='בחירת ערוצי השידור החי'):
     """The new list of hidden channel ids, or None if cancelled."""
     window = Picker('idanlite-channels.xml', xbmcaddon.Addon('plugin.video.idanlite').getAddonInfo('path'), 'Default', '1080i')
-    window.rows, window.hidden = rows, hidden
+    window.rows, window.hidden, window.title = rows, hidden, title
     window.doModal()
     return window.result

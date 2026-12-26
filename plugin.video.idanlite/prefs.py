@@ -14,7 +14,7 @@ def load(folder):
             data = json.load(f)
     except (OSError, ValueError):
         pass
-    return {'hidden': data.get('hidden', []), 'order': data.get('order', 'recent'), 'recent': data.get('recent', {})}
+    return {'hidden': data.get('hidden', []), 'hidden_vod': data.get('hidden_vod', []), 'order': data.get('order', 'recent'), 'recent': data.get('recent', {})}
 
 
 def change(folder, **values):

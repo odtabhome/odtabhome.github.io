@@ -4,7 +4,7 @@
 	<defaultcontrol always="true">50</defaultcontrol>
 	<controls>
 		<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="il_bg">colors/white.png</texture></control>
-		<control type="label">
+		<control type="label" id="11">
 			<left>64</left>
 			<top>36</top>
 			<width>1792</width>
@@ -13,7 +13,7 @@
 			<aligny>center</aligny>
 			<font>font45_title</font>
 			<textcolor>white</textcolor>
-			<label>בחירת ערוצים</label>
+			<label></label>
 		</control>
 		<control type="label" id="10">
 			<left>64</left>

@@ -9,6 +9,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
+import nextup
 import prefs
 
 IDAN = 'plugin.video.idanplus'
@@ -46,6 +47,7 @@ class Player(xbmc.Player):
             HOME.setProperty('idanlite.live', '1')
         else:
             HOME.clearProperty('idanlite.live')
+        self.offer_next()
         self.read_attempt()
         if not lite:
             self.attempt = None
@@ -58,18 +60,31 @@ class Player(xbmc.Player):
             else:
                 self.good.pop(self.attempt['id'], None)
 
+    def offer_next(self):
+        """Tell the skin which episode its "next" button plays; no episode, no button."""
+        found = None
+        try:
+            found = nextup.find(self.getPlayingItem())
+        except Exception as error:   # Idan Plus changed, or playback just stopped: only the button is lost
+            xbmc.log('idanlite: next episode: {!r}'.format(error), xbmc.LOGWARNING)
+        HOME.setProperty('idanlite.nextname', found[0] if found else '')
+        HOME.setProperty('idanlite.next', found[1] if found else '')
+
     def onPlayBackStopped(self):
+        HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
         if self.started:   # stopped by the viewer, or replaced by another channel
             self.attempt = None
             self.started = 0
 
     def onPlayBackEnded(self):
+        HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
         if self.started:   # live channels do not end by themselves
             self.failed = True
 
     def onPlayBackError(self):
+        HOME.clearProperty('idanlite.next')
         HOME.clearProperty('idanlite.live')
         self.failed = True
 

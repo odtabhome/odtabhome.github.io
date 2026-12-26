@@ -212,7 +212,7 @@
 				</control>
 			</control>
 		</control>
-		<!-- VOD: the helper sends 12 tiles, already ordered right to left -->
+		<!-- VOD: the helper sends the tiles already ordered right to left, with empty ones before a short last row -->
 		<control type="panel" id="60">
 			<left>64</left>
 			<top>170</top>
@@ -232,11 +232,11 @@
 					<width>440</width>
 					<height>272</height>
 					<texture colordiffuse="button_focus">colors/white.png</texture>
-					<visible>Control.HasFocus(60)</visible>
+					<visible>Control.HasFocus(60) + String.IsEmpty(ListItem.Property(skip))</visible>
 				</control>
 				<include>IdanLiteTile</include>
 			</focusedlayout>
-			<content target="videos">plugin://plugin.video.idanlite/?view=vod</content>
+			<content target="videos">plugin://plugin.video.idanlite/?view=vod&amp;t=$INFO[Window(Home).Property(idanlite.vodtick)]</content>
 		</control>
 	</controls>
 </window>
