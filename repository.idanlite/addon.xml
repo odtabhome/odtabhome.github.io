@@ -7,9 +7,9 @@
 	<extension point="xbmc.addon.repository">
 		<!-- The skin and its helper -->
 		<dir>
-			<info>https://odtabhome.github.io/kodi-skin-idanlite/repo/addons.xml</info>
-			<checksum>https://odtabhome.github.io/kodi-skin-idanlite/repo/addons.xml.md5</checksum>
-			<datadir>https://odtabhome.github.io/kodi-skin-idanlite/repo</datadir>
+			<info>https://odtabhome.github.io/repo/addons.xml</info>
+			<checksum>https://odtabhome.github.io/repo/addons.xml.md5</checksum>
+			<datadir>https://odtabhome.github.io/repo</datadir>
 		</dir>
 		<!-- Idan Plus, from its author's own repository -->
 		<dir>

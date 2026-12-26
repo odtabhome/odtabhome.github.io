@@ -14,7 +14,7 @@ A light, Hebrew, right-to-left Kodi 21 skin for the Idan Plus add-on (live chann
 ## Install
 On any device with Kodi 21:
 1. Settings > System > Add-ons: turn on **Unknown sources**.
-2. Settings > File manager > Add source: `https://odtabhome.github.io/kodi-skin-idanlite/`
+2. Settings > File manager > Add source: `https://odtabhome.github.io/`
 3. Settings > Add-ons > Install from zip file: pick that source, then `repository.idanlite-1.0.0.zip`.
 4. Answer **Yes** when Kodi offers Idan Lite. It brings Idan Plus and the Hebrew language pack, then switches the language and skin.
 
