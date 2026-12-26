@@ -463,6 +463,11 @@
 						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),search)</visible>
 					</item>
 					<item>
+						<label>בדיקת עדכונים</label>
+						<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=update)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>
+					</item>
+					<item>
 						<label>הגדרות Kodi</label>
 						<onclick>ActivateWindow(Settings)</onclick>
 						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>

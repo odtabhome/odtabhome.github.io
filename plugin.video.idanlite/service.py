@@ -26,7 +26,10 @@ LITE_PLAY = 'plugin://plugin.video.idanlite/?play='
 START_LIMIT = 25    # seconds to wait for a picture before trying the next backup
 WATCHED_AFTER = 10  # seconds of viewing before a channel counts as recently watched
 STABLE_AFTER = 60   # seconds of playback after which a later drop gets a full new round of attempts
-ZAP_AFTER = 0.7     # seconds after the last channel button press before the channel opens
+ZAP_AFTER = 1.5     # seconds after the last channel button press before the channel opens
+BUSY = 'Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)'
+WATCHING = '[Window.IsActive(fullscreenvideo) | Window.IsActive(videoosd)] + ![{}]'.format(BUSY)
+LIST_READY = 'Window.IsActive(videoosd) + Integer.IsGreater(Container(1150).NumItems,0)'
 REMEMBER_FOR = 1800  # seconds to go straight to a backup that worked, before trying the main link again
 
 
@@ -50,6 +53,9 @@ class Player(xbmc.Player):
         self.tuning = 0       # until when a channel chosen that way may still be opening
         self.card_until = 0
         self.list_until = 0
+        self.moves = 0        # channel button presses the list on screen has not followed yet
+        self.moves_until = 0
+        self.picked = None    # the row those presses reached, and when
 
     def onAVStarted(self):
         path = xbmc.getInfoLabel('Player.FilenameAndPath')
@@ -105,42 +111,93 @@ class Player(xbmc.Player):
         self.failed = True
 
     def key(self, name):
-        """A channel button: "up" and "down" change channel, holding either one opens the list."""
+        """A channel button. It opens the channel list and moves in it, and the channel opens once the viewer
+        stops pressing. Holding the button only opens the list."""
         up = name.endswith('up')
         if not (HOME.getProperty('idanlite.live') or self.zap or time.time() < self.tuning):
             xbmc.executebuiltin('Action({})'.format('StepForward' if up else 'StepBack'))
-        elif name.startswith('hold'):
-            self.list_until = time.time() + 5
-            xbmc.executebuiltin('ActivateWindow(videoosd)')
+        elif self.zap or not xbmc.getCondVisibility(WATCHING):   # a channel is still opening: no list to show
+            if not name.startswith('hold'):
+                self.step(-1 if up else 1)
         else:
-            self.step(1 if up else -1)
+            if name.startswith('hold'):
+                self.list_until = time.time() + 5
+            else:
+                self.moves += -1 if up else 1
+                self.moves_until = time.time() + 5
+            if not xbmc.getCondVisibility('Window.IsActive(videoosd)'):
+                xbmc.executebuiltin('ActivateWindow(videoosd)')
+            self.move()
+
+    def row_id(self, place):
+        path = xbmc.getInfoLabel('Container(1150).ListItemAbsolute({}).FileNameAndPath'.format(place))
+        return unquote_plus(path[len(LITE_PLAY):]) if path.startswith(LITE_PLAY) else ''
+
+    def watching_row(self, count):
+        return next((n for n in range(count) if self.row_id(n) == self.channel), 0)
+
+    def move(self):
+        """Move in the list on screen, from the channel being watched or from wherever the viewer already is."""
+        if not self.moves:
+            return
+        if not xbmc.getCondVisibility(LIST_READY):   # still opening
+            if time.time() > self.moves_until:
+                self.moves = 0
+            return
+        count = int(xbmc.getInfoLabel('Container(1150).NumItems'))
+        if xbmc.getCondVisibility('Control.HasFocus(1150)'):
+            start = int(xbmc.getInfoLabel('Container(1150).CurrentItem') or 1) - 1
+        else:
+            start = self.watching_row(count)
+        place, self.moves = (start + self.moves) % count, 0
+        xbmc.executebuiltin('SetFocus(1150,{},absolute)'.format(place), True)
+        self.picked = {'id': self.row_id(place), 'time': time.time(),
+                       'name': xbmc.getInfoLabel('Container(1150).ListItemAbsolute({}).Label'.format(place)),
+                       'logo': xbmc.getInfoLabel('Container(1150).ListItemAbsolute({}).Art(thumb)'.format(place)),
+                       'show': xbmc.getInfoLabel('Container(1150).ListItemAbsolute({}).Property(programme)'.format(place))}
+
+    def choose(self):
+        """Open the row the channel buttons reached, unless the viewer closed the list or moved on with the arrows."""
+        picked, self.picked = self.picked, None
+        if not picked['id'] or not xbmc.getCondVisibility(LIST_READY + ' + Control.HasFocus(1150)') or \
+                self.row_id(int(xbmc.getInfoLabel('Container(1150).CurrentItem') or 1) - 1) != picked['id']:
+            return
+        xbmc.executebuiltin('Dialog.Close(videoosd)')
+        if picked['id'] != self.channel:
+            self.show_card(picked['name'], picked['logo'], picked['show'])
+            self.zap = picked
+            self.tune()
+
+    def show_card(self, name, logo, show):
+        self.card_until = time.time() + 8
+        HOME.setProperty('idanlite.zaplogo', logo)
+        HOME.setProperty('idanlite.zapshow', show)
+        HOME.setProperty('idanlite.zap', name)
 
     def step(self, places):
         """Only shows the next channel's name; it opens once the viewer stops pressing."""
         if not self.zap:
             folder = xbmcvfs.translatePath(xbmcaddon.Addon(IDAN).getAddonInfo('profile'))
-            # Always by number: "recently watched" reorders itself, so the buttons would go back and forth.
-            self.rows = prefs.arrange(idandata.live_channels(folder), dict(prefs.load(MINE), order='number'))
+            self.rows = prefs.arrange(idandata.live_channels(folder), prefs.load(MINE))
         if not self.rows:
             return
         ids = [row['id'] for row in self.rows]
         current = self.zap['id'] if self.zap else self.channel
         row = self.rows[(ids.index(current) + places) % len(ids) if current in ids else 0]
         self.zap = {'id': row['id'], 'name': row['name'], 'time': time.time()}
-        self.card_until = time.time() + 8
-        HOME.setProperty('idanlite.zaplogo', row['logo'])
-        HOME.setProperty('idanlite.zapshow', row['now']['name'].strip() if row['now'] else '')
-        HOME.setProperty('idanlite.zap', row['name'])
+        self.show_card(row['name'], row['logo'], row['now']['name'].strip() if row['now'] else '')
 
     def due(self):
         """Something is waiting that should not wait for the main loop's next round."""
-        return bool(self.list_until or self.zap and time.time() - self.zap['time'] > ZAP_AFTER)
+        return bool(self.list_until or self.moves or any(
+            press and time.time() - press['time'] > ZAP_AFTER for press in (self.zap, self.picked)))
 
     def tune(self):
         target, self.zap = self.zap, None
         now = time.time()
         busy = xbmc.getCondVisibility('Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)')
-        if target['id'] == self.channel and not busy and self.isPlaying():
+        left = not xbmc.getCondVisibility(WATCHING)   # with Back, which also means: never mind the new channel
+        if not busy and self.isPlaying() and (left or target['id'] == self.channel):
             self.card_until = now
             return
         self.channel, self.tuning = target['id'], now + START_LIMIT
@@ -158,6 +215,9 @@ class Player(xbmc.Player):
 
     def buttons(self):
         now = time.time()
+        self.move()
+        if self.picked and now - self.picked['time'] > ZAP_AFTER:
+            self.choose()
         if self.zap and now - self.zap['time'] > ZAP_AFTER:
             self.tune()
         if self.card_until and now > self.card_until:
@@ -166,9 +226,10 @@ class Player(xbmc.Player):
         if self.list_until:
             if now > self.list_until:
                 self.list_until = 0
-            elif xbmc.getCondVisibility('Window.IsActive(videoosd) + Integer.IsGreater(Container(1150).NumItems,0)'):
+            elif xbmc.getCondVisibility(LIST_READY):
                 self.list_until = 0
-                xbmc.executebuiltin('SetFocus(1150)')
+                row = self.watching_row(int(xbmc.getInfoLabel('Container(1150).NumItems')))
+                xbmc.executebuiltin('SetFocus(1150,{},absolute)'.format(row))
 
     def read_attempt(self):
         text = HOME.getProperty('idanlite.attempt')
@@ -304,7 +365,7 @@ def main():
     upkeep.enable_parts()
     upkeep.channel_keys()
     folder = xbmcvfs.translatePath(xbmcaddon.Addon(IDAN).getAddonInfo('profile'))
-    flag = os.path.join(MINE, 'hebrew_set')
+    flag = os.path.join(MINE, 'hebrew_kept')
     seen, refreshed, asked, focused, started = None, 0, False, False, time.time()
     next_round = 0
     calm_since = 0
@@ -320,7 +381,8 @@ def main():
             asked = True
             xbmc.executebuiltin('RunPlugin(plugin://{}/?mode=7)'.format(IDAN))
         on_screen = xbmc.getCondVisibility('Window.IsVisible(home) | Window.IsVisible(videoosd)')
-        if current != seen or (on_screen and now - refreshed >= 60):
+        moving = player.moves or player.picked   # a refresh now would move the list under the viewer
+        if not moving and (current != seen or (on_screen and now - refreshed >= 60)):
             seen, refreshed = current, now
             HOME.setProperty('idanlite.tick', str(int(now)))
         if xbmc.getSkinDir() == SKIN:

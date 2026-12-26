@@ -2,7 +2,9 @@
 """Keeps Hebrew, the keyboard and the add-ons the skin needs in working order."""
 import json
 import os
+import re
 import time
+from urllib.request import urlopen
 
 import xbmc
 import xbmcaddon
@@ -12,9 +14,10 @@ import xbmcvfs
 HEBREW = 'resource.language.he_il'
 KEYBOARD = 'Hebrew ABC'
 PARTS = ('inputstream.adaptive', 'plugin.video.idanplus', HEBREW)
+LATEST = 'https://raw.githubusercontent.com/odtabhome/odtabhome.github.io/main/docs/repo/addons.xml'
 KEYMAP = 'special://profile/keymaps/idanlite.xml'
-# Kodi treats the remote's channel buttons as "skip" during a video. Hand them to service.py, which changes
-# channel during live TV (or opens the channel list when held) and jumps 10 seconds or more in anything else.
+# Kodi treats the remote's channel buttons as "skip" during a video. Hand them to service.py, which moves
+# in the channel list during live TV (holding only opens it) and jumps 10 seconds or more in anything else.
 KEYS = '<keymap>{}</keymap>'.format(''.join(
     '<{0}><keyboard>'
     '<pageup>NotifyAll(idanlite,up)</pageup><pagedown>NotifyAll(idanlite,down)</pagedown>'
@@ -94,6 +97,31 @@ def after_update():
         xbmcgui.Dialog().notification('Idan Lite', 'העדכון הותקן', xbmcgui.NOTIFICATION_INFO, 5000, False)
 
 
+def check_updates():
+    """Ask Kodi to look for updates now; it installs what it finds. Also tell the viewer what to expect."""
+    def tell(text):
+        xbmcgui.Dialog().notification('Idan Lite', text, xbmcgui.NOTIFICATION_INFO, 6000, False)
+
+    bar = xbmcgui.DialogProgressBG()
+    bar.create('Idan Lite', 'בודק אם יש עדכון')
+    xbmc.executebuiltin('UpdateAddonRepos')   # every add-on, not only Idan Lite
+    try:
+        with urlopen(LATEST, timeout=10) as page:
+            listed = page.read().decode('utf-8')
+    except OSError:
+        tell('אין חיבור לאינטרנט. נסו שוב')
+        return
+    finally:
+        bar.close()
+    for addon in ('plugin.video.idanlite', 'skin.idanlite'):
+        found = re.search(r'<addon\b(?=[^>]*\bid="{}")[^>]*\bversion="([\d.]+)"'.format(re.escape(addon)), listed)
+        mine = xbmcaddon.Addon(addon).getAddonInfo('version')
+        if found and [int(n) for n in found.group(1).split('.')] > [int(n) for n in mine.split('.')]:
+            tell('נמצא עדכון. הוא יותקן בעוד רגע')
+            return
+    tell('הגרסה העדכנית כבר מותקנת ({})'.format(xbmcaddon.Addon('skin.idanlite').getAddonInfo('version')))
+
+
 def repair(text='בודק את הרכיבים'):
     """Bring back anything missing or switched off, and set and save Hebrew, the keyboard and the lists."""
     monitor, bar = xbmc.Monitor(), xbmcgui.DialogProgressBG()
@@ -113,11 +141,11 @@ def repair(text='בודק את הרכיבים'):
                     break
         enable_parts()
         bar.update(60, 'Idan Lite', 'מגדיר עברית')
-        for name in ('hebrew_set', 'keyboard_set', 'parent_row_set', 'plain_rows_set'):
+        for name in ('hebrew_kept', 'keyboard_set', 'parent_row_set', 'plain_rows_set'):
             path = os.path.join(MINE, name)
             if os.path.exists(path):
                 os.remove(path)
-        use_hebrew(os.path.join(MINE, 'hebrew_set'))
+        use_hebrew(os.path.join(MINE, 'hebrew_kept'))
         hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
         hide_parent_row(os.path.join(MINE, 'parent_row_set'))
         if enabled('plugin.video.idanplus'):
@@ -137,18 +165,23 @@ def repair(text='בודק את הרכיבים'):
         xbmcgui.Dialog().notification('Idan Lite', 'הכול תקין', xbmcgui.NOTIFICATION_INFO, 5000, False)
 
 
+asked_hebrew = False
+
+
 def use_hebrew(flag):
-    """Switch Kodi to Hebrew the first time the skin runs. Later changes by the user are kept."""
-    if os.path.exists(flag):
+    """Switch Kodi to Hebrew when the skin is new. A TV may close Kodi before the change is saved, so it only
+    counts once Kodi has started in Hebrew by itself. Later changes by the viewer are kept."""
+    global asked_hebrew
+    if asked_hebrew or os.path.exists(flag):
         return
-    current = rpc('Settings.GetSettingValue', setting='locale.language') or {}
-    if current.get('value') != HEBREW:
-        if not rpc('Settings.SetSettingValue', setting='locale.language', value=HEBREW):
-            return  # language pack not ready yet; try again next time round
-    save()
-    xbmcvfs.mkdirs(os.path.dirname(flag))
-    with open(flag, 'w') as f:
-        f.write('1')
+    current = (rpc('Settings.GetSettingValue', setting='locale.language') or {}).get('value')
+    if current == HEBREW:
+        xbmcvfs.mkdirs(os.path.dirname(flag))
+        with open(flag, 'w') as f:
+            f.write('1')
+    elif rpc('Settings.SetSettingValue', setting='locale.language', value=HEBREW):   # or the language is not ready yet
+        asked_hebrew = True
+        save()
 
 
 def silence(flag):

@@ -211,6 +211,8 @@ elif ARGS.get('do') == 'order':
     order()
 elif ARGS.get('do') == 'repair':
     upkeep.repair()
+elif ARGS.get('do') == 'update':
+    upkeep.check_updates()
 elif ARGS.get('do') == 'open_guide':
     # Kodi opens a list row as if it were a video and waits for this script to end. Choosing a channel while it
     # still waits would make Kodi quit (two "busy" windows at once), so let go of it before opening the guide.
