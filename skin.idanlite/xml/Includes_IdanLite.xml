@@ -126,8 +126,8 @@
 				<width>800</width>
 				<height>840</height>
 				<orientation>vertical</orientation>
-				<onleft>602</onleft>
-				<onright>602</onright>
+				<onleft>603</onleft>
+				<onright>603</onright>
 				<onup>1150</onup>
 				<ondown>1150</ondown>
 				<scrolltime>150</scrolltime>
@@ -164,6 +164,75 @@
 			<aligny>center</aligny>
 			<label>$INFO[ListItem.Label]</label>
 		</control>
+	</include>
+	<include name="IdanLiteMenuRow">
+		<control type="label">
+			<left>24</left>
+			<width>1048</width>
+			<height>100</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font30_title</font>
+			<label>$INFO[ListItem.Label]</label>
+		</control>
+	</include>
+	<!-- One home screen tab: a list on the right, details of the chosen row on the left -->
+	<include name="IdanLiteTabList">
+		<definition>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(idanlite.tab),$PARAM[tab])</visible>
+				<control type="list" id="$PARAM[id]">
+					<left>760</left>
+					<top>170</top>
+					<width>1096</width>
+					<height>828</height>
+					<orientation>vertical</orientation>
+					<onup>$PARAM[button]</onup>
+					<ondown>$PARAM[id]</ondown>
+					<scrolltime>150</scrolltime>
+					<itemlayout height="138" width="1096">
+						<include>IdanLiteVodRow</include>
+					</itemlayout>
+					<focusedlayout height="138" width="1096">
+						<control type="image">
+							<width>1096</width>
+							<height>138</height>
+							<texture colordiffuse="button_focus">colors/white.png</texture>
+							<visible>Control.HasFocus($PARAM[id])</visible>
+						</control>
+						<include>IdanLiteVodRow</include>
+					</focusedlayout>
+					<content target="videos">$PARAM[url]</content>
+				</control>
+				<control type="label">
+					<left>760</left>
+					<top>500</top>
+					<width>1096</width>
+					<height>60</height>
+					<align>center</align>
+					<textcolor>il_muted</textcolor>
+					<label>$PARAM[empty]</label>
+					<visible>Integer.IsEqual(Container($PARAM[id]).NumItems,0)</visible>
+				</control>
+				<control type="textbox">
+					<left>64</left>
+					<top>170</top>
+					<width>630</width>
+					<height>130</height>
+					<align>right</align>
+					<font>font45_title</font>
+					<label>$INFO[Container($PARAM[id]).ListItem.Title]</label>
+				</control>
+				<control type="textbox">
+					<left>64</left>
+					<top>330</top>
+					<width>630</width>
+					<height>660</height>
+					<align>right</align>
+					<label>$INFO[Container($PARAM[id]).ListItem.Plot]</label>
+				</control>
+			</control>
+		</definition>
 	</include>
 	<include name="IdanLiteVodRow">
 		<control type="image">

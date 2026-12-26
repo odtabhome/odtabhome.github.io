@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <window>
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
-	<onload condition="!String.IsEmpty(Window(Home).Property(idanlite.live))">SetFocus(1150)</onload>
+	<onload condition="!String.IsEmpty(Window(Home).Property(idanlite.live))">SetFocus(603)</onload>
 	<defaultcontrol always="true">602</defaultcontrol>
 	<depth>DepthOSD</depth>
 	<controls>
@@ -43,7 +43,8 @@
 					<itemgap>10</itemgap>
 					<scrolltime tween="sine">200</scrolltime>
 					<orientation>horizontal</orientation>
-					<onup>87</onup>
+					<onup condition="Player.SeekEnabled">87</onup>
+					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 					<ondown>noop</ondown>
 					<onleft>70048</onleft>
 					<onright>804</onright>
@@ -77,7 +78,8 @@
 							<texturenofocus />
 							<onleft>601</onleft>
 							<onright>603</onright>
-							<onup>87</onup>
+							<onup condition="Player.SeekEnabled">87</onup>
+					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 							<ondown>noop</ondown>
 							<onclick>PlayerControl(Play)</onclick>
 						</control>
@@ -142,7 +144,8 @@
 					<itemgap>10</itemgap>
 					<scrolltime tween="sine">200</scrolltime>
 					<orientation>horizontal</orientation>
-					<onup>87</onup>
+					<onup condition="Player.SeekEnabled">87</onup>
+					<onup condition="!Player.SeekEnabled + !String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 					<ondown condition="Control.HasFocus(70043)">11104</ondown>
 					<ondown condition="Control.HasFocus(704)">12104</ondown>
 					<ondown condition="Control.HasFocus(255)">13103</ondown>
@@ -245,7 +248,8 @@
 				<visible>Player.SeekEnabled</visible>
 				<control type="button" id="87">
 					<include>HiddenObject</include>
-					<onup>200</onup>
+					<onup condition="String.IsEmpty(Window(Home).Property(idanlite.live))">200</onup>
+					<onup condition="!String.IsEmpty(Window(Home).Property(idanlite.live))">1150</onup>
 					<ondown>200</ondown>
 					<onleft>StepBack</onleft>
 					<onright condition="!Player.Paused">StepForward</onright>

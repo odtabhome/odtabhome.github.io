@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.idanlite" name="Idan Lite Helper" version="0.4.3" provider-name="local">
+<addon id="plugin.video.idanlite" name="Idan Lite Helper" version="0.4.4" provider-name="local">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
 		<import addon="plugin.video.idanplus" version="4.0.0"/>
+		<import addon="inputstream.adaptive"/>
 		<import addon="resource.language.he_il" version="11.0.0"/>
 	</requires>
 	<extension point="xbmc.python.pluginsource" library="plugin.py">

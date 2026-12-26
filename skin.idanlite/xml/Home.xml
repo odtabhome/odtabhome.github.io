@@ -22,6 +22,7 @@
 			<font>font45_title</font>
 			<label>$INFO[System.Time]</label>
 		</control>
+		<!-- Moving onto a menu item shows its content below; OK or down moves into it -->
 		<control type="button" id="201">
 			<left>1676</left>
 			<width>180</width>
@@ -29,101 +30,10 @@
 			<label>שידור חי</label>
 			<onleft>202</onleft>
 			<onright>208</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
+			<ondown>50</ondown>
 			<onfocus>ClearProperty(idanlite.tab,home)</onfocus>
 			<onclick>SetFocus(50)</onclick>
 		</control>
-		<control type="button" id="202">
-			<left>1536</left>
-			<width>130</width>
-			<include>IdanLiteNavButton</include>
-			<label>VOD</label>
-			<onleft>209</onleft>
-			<onright>201</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onfocus>SetProperty(idanlite.tab,vod,home)</onfocus>
-			<onclick>SetFocus(60,3)</onclick>
-		</control>
-		<control type="button" id="209">
-			<left>1326</left>
-			<width>200</width>
-			<include>IdanLiteNavButton</include>
-			<label>לוח שידורים</label>
-			<onleft>203</onleft>
-			<onright>202</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=guide)</onclick>
-		</control>
-		<control type="button" id="203">
-			<left>1096</left>
-			<width>220</width>
-			<include>IdanLiteNavButton</include>
-			<label>המשך צפייה</label>
-			<onleft>204</onleft>
-			<onright>209</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=27,return)</onclick>
-		</control>
-		<control type="button" id="204">
-			<left>916</left>
-			<width>170</width>
-			<include>IdanLiteNavButton</include>
-			<label>מועדפים</label>
-			<onleft>205</onleft>
-			<onright>203</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=10,return)</onclick>
-		</control>
-		<control type="button" id="205">
-			<left>766</left>
-			<width>140</width>
-			<include>IdanLiteNavButton</include>
-			<label>חיפוש</label>
-			<onleft>206</onleft>
-			<onright>204</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=4,return)</onclick>
-		</control>
-		<control type="button" id="206">
-			<left>606</left>
-			<width>150</width>
-			<include>IdanLiteNavButton</include>
-			<label>הגדרות</label>
-			<onleft>207</onleft>
-			<onright>205</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>ActivateWindow(Settings)</onclick>
-		</control>
-		<control type="button" id="207">
-			<left>376</left>
-			<width>220</width>
-			<include>IdanLiteNavButton</include>
-			<label>עריכת ערוצים</label>
-			<onleft>208</onleft>
-			<onright>206</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage)</onclick>
-		</control>
-		<control type="button" id="208">
-			<left>236</left>
-			<width>130</width>
-			<include>IdanLiteNavButton</include>
-			<label>יציאה</label>
-			<onleft>201</onleft>
-			<onright>207</onright>
-			<ondown condition="String.IsEmpty(Window(Home).Property(idanlite.tab))">50</ondown>
-			<ondown condition="!String.IsEmpty(Window(Home).Property(idanlite.tab))">60</ondown>
-			<onclick>Quit</onclick>
-		</control>
-		<!-- Active tab marker -->
 		<control type="image">
 			<left>1676</left>
 			<top>112</top>
@@ -132,13 +42,159 @@
 			<texture colordiffuse="button_focus">colors/white.png</texture>
 			<visible>String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
 		</control>
+		<control type="button" id="202">
+			<left>1536</left>
+			<width>130</width>
+			<include>IdanLiteNavButton</include>
+			<label>VOD</label>
+			<onleft>209</onleft>
+			<onright>201</onright>
+			<ondown>60</ondown>
+			<onfocus>SetProperty(idanlite.tab,vod,home)</onfocus>
+			<onclick>SetFocus(60,3)</onclick>
+		</control>
 		<control type="image">
 			<left>1536</left>
 			<top>112</top>
 			<width>130</width>
 			<height>4</height>
 			<texture colordiffuse="button_focus">colors/white.png</texture>
-			<visible>!String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),vod)</visible>
+		</control>
+		<control type="button" id="209">
+			<left>1326</left>
+			<width>200</width>
+			<include>IdanLiteNavButton</include>
+			<label>לוח שידורים</label>
+			<onleft>203</onleft>
+			<onright>202</onright>
+			<ondown>90</ondown>
+			<onfocus>SetProperty(idanlite.tab,guide,home)</onfocus>
+			<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=guide)</onclick>
+		</control>
+		<control type="image">
+			<left>1326</left>
+			<top>112</top>
+			<width>200</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),guide)</visible>
+		</control>
+		<control type="button" id="203">
+			<left>1096</left>
+			<width>220</width>
+			<include>IdanLiteNavButton</include>
+			<label>המשך צפייה</label>
+			<onleft>204</onleft>
+			<onright>209</onright>
+			<ondown>70</ondown>
+			<onfocus>SetProperty(idanlite.tab,continue,home)</onfocus>
+			<onfocus>SetProperty(idanlite.listtick,$INFO[System.Time(hh:mm:ss)],home)</onfocus>
+			<onclick>SetFocus(70)</onclick>
+		</control>
+		<control type="image">
+			<left>1096</left>
+			<top>112</top>
+			<width>220</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),continue)</visible>
+		</control>
+		<control type="button" id="204">
+			<left>916</left>
+			<width>170</width>
+			<include>IdanLiteNavButton</include>
+			<label>מועדפים</label>
+			<onleft>205</onleft>
+			<onright>203</onright>
+			<ondown>75</ondown>
+			<onfocus>SetProperty(idanlite.tab,favourites,home)</onfocus>
+			<onfocus>SetProperty(idanlite.listtick,$INFO[System.Time(hh:mm:ss)],home)</onfocus>
+			<onclick>SetFocus(75)</onclick>
+		</control>
+		<control type="image">
+			<left>916</left>
+			<top>112</top>
+			<width>170</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),favourites)</visible>
+		</control>
+		<control type="button" id="205">
+			<left>766</left>
+			<width>140</width>
+			<include>IdanLiteNavButton</include>
+			<label>חיפוש</label>
+			<onleft>206</onleft>
+			<onright>204</onright>
+			<ondown>80</ondown>
+			<onfocus>SetProperty(idanlite.tab,search,home)</onfocus>
+			<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=4,return)</onclick>
+		</control>
+		<control type="image">
+			<left>766</left>
+			<top>112</top>
+			<width>140</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),search)</visible>
+		</control>
+		<control type="button" id="206">
+			<left>606</left>
+			<width>150</width>
+			<include>IdanLiteNavButton</include>
+			<label>הגדרות</label>
+			<onleft>207</onleft>
+			<onright>205</onright>
+			<ondown>80</ondown>
+			<onfocus>SetProperty(idanlite.tab,settings,home)</onfocus>
+			<onclick>SetFocus(80)</onclick>
+		</control>
+		<control type="image">
+			<left>606</left>
+			<top>112</top>
+			<width>150</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>
+		</control>
+		<control type="button" id="207">
+			<left>376</left>
+			<width>220</width>
+			<include>IdanLiteNavButton</include>
+			<label>עריכת ערוצים</label>
+			<onleft>208</onleft>
+			<onright>206</onright>
+			<ondown>80</ondown>
+			<onfocus>SetProperty(idanlite.tab,channels,home)</onfocus>
+			<onclick>SetFocus(80)</onclick>
+		</control>
+		<control type="image">
+			<left>376</left>
+			<top>112</top>
+			<width>220</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),channels)</visible>
+		</control>
+		<control type="button" id="208">
+			<left>236</left>
+			<width>130</width>
+			<include>IdanLiteNavButton</include>
+			<label>יציאה</label>
+			<onleft>201</onleft>
+			<onright>207</onright>
+			<ondown>80</ondown>
+			<onfocus>SetProperty(idanlite.tab,exit,home)</onfocus>
+			<onclick>SetFocus(80)</onclick>
+		</control>
+		<control type="image">
+			<left>236</left>
+			<top>112</top>
+			<width>130</width>
+			<height>4</height>
+			<texture colordiffuse="button_focus">colors/white.png</texture>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),exit)</visible>
 		</control>
 		<!-- Live channels -->
 		<control type="group">
@@ -151,7 +207,7 @@
 				<orientation>vertical</orientation>
 				<onup>201</onup>
 				<ondown>50</ondown>
-				<onleft>206</onleft>
+				<onleft>50</onleft>
 				<onright>201</onright>
 				<scrolltime>150</scrolltime>
 				<include content="IdanLiteChannels">
@@ -232,7 +288,7 @@
 			<orientation>vertical</orientation>
 			<onup>202</onup>
 			<ondown>60</ondown>
-			<visible>!String.IsEmpty(Window(Home).Property(idanlite.tab))</visible>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),vod)</visible>
 			<itemlayout width="448" height="280">
 				<include>IdanLiteTile</include>
 			</itemlayout>
@@ -248,6 +304,102 @@
 				<include>IdanLiteTile</include>
 			</focusedlayout>
 			<content target="videos">plugin://plugin.video.idanlite/?view=vod&amp;t=$INFO[Window(Home).Property(idanlite.vodtick)]</content>
+		</control>
+		<!-- Guide, continue watching, favourites -->
+		<include content="IdanLiteTabList">
+			<param name="id" value="90" />
+			<param name="tab" value="guide" />
+			<param name="button" value="209" />
+			<param name="url" value="plugin://plugin.video.idanlite/?view=guide&amp;t=$INFO[Window(Home).Property(idanlite.tick)]" />
+			<param name="empty" value="טוען לוח שידורים..." />
+		</include>
+		<include content="IdanLiteTabList">
+			<param name="id" value="70" />
+			<param name="tab" value="continue" />
+			<param name="button" value="203" />
+			<param name="url" value="plugin://plugin.video.idanplus/?mode=27&amp;t=$INFO[Window(Home).Property(idanlite.listtick)]" />
+			<param name="empty" value="עוד לא התחלתם לצפות בתוכנית" />
+		</include>
+		<include content="IdanLiteTabList">
+			<param name="id" value="75" />
+			<param name="tab" value="favourites" />
+			<param name="button" value="204" />
+			<param name="url" value="plugin://plugin.video.idanplus/?mode=10&amp;t=$INFO[Window(Home).Property(idanlite.listtick)]" />
+			<param name="empty" value="אין עדיין מועדפים" />
+		</include>
+		<!-- Search, settings, channel editing, exit -->
+		<control type="list" id="80">
+			<left>760</left>
+			<top>170</top>
+			<width>1096</width>
+			<height>840</height>
+			<orientation>vertical</orientation>
+			<onup condition="String.IsEqual(Window(Home).Property(idanlite.tab),search)">205</onup>
+			<onup condition="String.IsEqual(Window(Home).Property(idanlite.tab),settings)">206</onup>
+			<onup condition="String.IsEqual(Window(Home).Property(idanlite.tab),channels)">207</onup>
+			<onup condition="String.IsEqual(Window(Home).Property(idanlite.tab),exit)">208</onup>
+			<ondown>80</ondown>
+			<scrolltime>150</scrolltime>
+			<visible>String.IsEqual(Window(Home).Property(idanlite.tab),search) | String.IsEqual(Window(Home).Property(idanlite.tab),settings) | String.IsEqual(Window(Home).Property(idanlite.tab),channels) | String.IsEqual(Window(Home).Property(idanlite.tab),exit)</visible>
+			<itemlayout width="1096" height="100">
+				<include>IdanLiteMenuRow</include>
+			</itemlayout>
+			<focusedlayout width="1096" height="100">
+				<control type="image">
+					<width>1096</width>
+					<height>100</height>
+					<texture colordiffuse="button_focus">colors/white.png</texture>
+					<visible>Control.HasFocus(80)</visible>
+				</control>
+				<include>IdanLiteMenuRow</include>
+			</focusedlayout>
+			<content>
+					<item>
+						<label>חיפוש סדרה או תוכנית</label>
+						<onclick>ActivateWindow(Videos,plugin://plugin.video.idanplus/?mode=4,return)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),search)</visible>
+					</item>
+					<item>
+						<label>הגדרות Kodi</label>
+						<onclick>ActivateWindow(Settings)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>
+					</item>
+					<item>
+						<label>הגדרות עידן+ פלוס</label>
+						<onclick>Addon.OpenSettings(plugin.video.idanplus)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>
+					</item>
+					<item>
+						<label>תיקון Idan Lite</label>
+						<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=repair)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),settings)</visible>
+					</item>
+					<item>
+						<label>בחירת ערוצי השידור החי</label>
+						<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage_live)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),channels)</visible>
+					</item>
+					<item>
+						<label>בחירת ערוצי VOD</label>
+						<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=manage_vod)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),channels)</visible>
+					</item>
+					<item>
+						<label>סדר הרשימה</label>
+						<onclick>RunPlugin(plugin://plugin.video.idanlite/?do=order)</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),channels)</visible>
+					</item>
+					<item>
+						<label>סגירת Kodi</label>
+						<onclick>Quit</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),exit)</visible>
+					</item>
+					<item>
+						<label>כיבוי המכשיר</label>
+						<onclick>Powerdown</onclick>
+						<visible>String.IsEqual(Window(Home).Property(idanlite.tab),exit) + System.CanPowerDown</visible>
+					</item>
+			</content>
 		</control>
 	</controls>
 </window>

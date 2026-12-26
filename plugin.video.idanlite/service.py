@@ -11,11 +11,10 @@ import xbmcvfs
 
 import nextup
 import prefs
+import upkeep
 
 IDAN = 'plugin.video.idanplus'
-HEBREW = 'resource.language.he_il'
 SKIN = 'skin.idanlite'
-KEYBOARD = 'Hebrew ABC'
 HOME = xbmcgui.Window(10000)
 MINE = xbmcvfs.translatePath('special://profile/addon_data/plugin.video.idanlite/')
 
@@ -39,6 +38,8 @@ class Player(xbmc.Player):
         self.quiet_since = 0
         self.good = {}
         self.counted = False
+        self.waiting = None   # a backup link to start once the failed player has fully closed
+        self.idle_since = 0
 
     def onAVStarted(self):
         path = xbmc.getInfoLabel('Player.FilenameAndPath')
@@ -94,6 +95,7 @@ class Player(xbmc.Player):
             return
         HOME.clearProperty('idanlite.attempt')
         self.attempt = json.loads(text)
+        self.waiting = None
         self.started = 0
         self.failed = False
         self.quiet_since = 0
@@ -108,6 +110,9 @@ class Player(xbmc.Player):
         self.good = fresh
         HOME.setProperty('idanlite.good', json.dumps({k: v[0] for k, v in fresh.items()}))
         self.read_attempt()
+        if self.waiting:
+            self.start_backup()
+            return True
         if not self.attempt:
             self.failed = False
             return False
@@ -133,7 +138,7 @@ class Player(xbmc.Player):
                     return False
                 return True
         self.next_link()
-        return self.attempt is not None
+        return self.waiting is not None
 
     def next_link(self):
         attempt, self.attempt, self.failed, self.started = self.attempt, None, False, 0
@@ -144,41 +149,33 @@ class Player(xbmc.Player):
             return   # Kodi's own error message stays on screen
         xbmc.executebuiltin('Dialog.Close(okdialog,true)')
         xbmcgui.Dialog().notification(attempt['name'], 'עובר לשידור גיבוי', xbmcgui.NOTIFICATION_INFO, 3000, False)
-        HOME.setProperty('idanlite.try', json.dumps({'id': attempt['id'], 'number': left[0]}))
-        self.attempt = dict(attempt, number=left[0], retry=True, time=time.time())
-        self.tried.add(left[0])
+        if xbmc.getCondVisibility('Window.IsActive(busydialog)'):
+            xbmc.executebuiltin('Action(Back,busydialog)')   # still opening: cancel it properly
+        if self.isPlaying():
+            xbmc.executebuiltin('PlayerControl(Stop)')
+        self.waiting = dict(attempt, number=left[0], retry=True, since=time.time())
+        self.idle_since = 0
+
+    def start_backup(self):
+        """Opening a stream while the failed one is still closing can crash Kodi, so wait for quiet first."""
+        now = time.time()
+        if self.isPlaying() or xbmc.getCondVisibility(
+                'Player.HasMedia | Window.IsActive(busydialog) | Window.IsActive(busydialognocancel) | Window.IsActive(okdialog)'):
+            self.idle_since = 0
+            xbmc.executebuiltin('Dialog.Close(okdialog,true)')
+            if now - self.waiting['since'] > 20:
+                self.waiting = None
+            return
+        self.idle_since = self.idle_since or now
+        if now - self.idle_since < 1:
+            return
+        following, self.waiting = self.waiting, None
+        HOME.setProperty('idanlite.try', json.dumps({'id': following['id'], 'number': following['number']}))
+        self.attempt = dict(following, time=now)
+        self.tried.add(following['number'])
+        self.failed = False
         self.quiet_since = 0
-        xbmc.executebuiltin('PlayMedia({}{})'.format(LITE_PLAY, attempt['id']))
-
-
-def rpc(method, **params):
-    request = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    return json.loads(xbmc.executeJSONRPC(json.dumps(request))).get('result')
-
-
-def use_hebrew(flag):
-    """Switch Kodi to Hebrew the first time the skin runs. Later changes by the user are kept."""
-    if os.path.exists(flag):
-        return
-    current = rpc('Settings.GetSettingValue', setting='locale.language') or {}
-    if current.get('value') != HEBREW:
-        if not rpc('Settings.SetSettingValue', setting='locale.language', value=HEBREW):
-            return  # language pack not ready yet; try again next time round
-    layouts = (rpc('Settings.GetSettingValue', setting='locale.keyboardlayouts') or {}).get('value') or []
-    if KEYBOARD not in layouts:
-        rpc('Settings.SetSettingValue', setting='locale.keyboardlayouts', value=[KEYBOARD] + layouts)
-    rpc('Settings.SetSettingValue', setting='locale.activekeyboardlayout', value=KEYBOARD)
-    xbmcvfs.mkdirs(os.path.dirname(flag))
-    with open(flag, 'w') as f:
-        f.write('1')
-
-
-def hide_parent_row(flag):
-    """At an add-on's first page Kodi's ".." row leads to an error, so the skin has its own Back button."""
-    if not os.path.exists(flag) and rpc('Settings.SetSettingValue', setting='filelists.showparentdiritems', value=False):
-        xbmcvfs.mkdirs(os.path.dirname(flag))
-        with open(flag, 'w') as f:
-            f.write('1')
+        xbmc.executebuiltin('PlayMedia({}{})'.format(LITE_PLAY, following['id']))
 
 
 def stamps(folder):
@@ -194,6 +191,8 @@ def stamps(folder):
 def main():
     monitor = xbmc.Monitor()
     player = Player()
+    updated = upkeep.updated(os.path.join(MINE, 'version'))
+    upkeep.enable_parts()
     folder = xbmcvfs.translatePath(xbmcaddon.Addon(IDAN).getAddonInfo('profile'))
     flag = os.path.join(MINE, 'hebrew_set')
     seen, refreshed, asked, focused, started = None, 0, False, False, time.time()
@@ -222,8 +221,12 @@ def main():
             elif not calm_since:
                 calm_since = now
             elif now - calm_since > 5:
-                use_hebrew(flag)
-            hide_parent_row(os.path.join(MINE, 'parent_row_set'))
+                upkeep.use_hebrew(flag)
+                if updated:
+                    updated = False
+                    upkeep.after_update()
+            upkeep.hebrew_keyboard(os.path.join(MINE, 'keyboard_set'))
+            upkeep.hide_parent_row(os.path.join(MINE, 'parent_row_set'))
             # The list is empty while the home screen opens, so it cannot take the focus by itself.
             if not focused and xbmc.getCondVisibility(
                     'Window.IsActive(home) + Integer.IsGreater(Container(50).NumItems,0)'):

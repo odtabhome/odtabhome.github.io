@@ -13,6 +13,7 @@ import guide
 import idandata
 import picker
 import prefs
+import upkeep
 
 HANDLE = int(sys.argv[1])
 IMAGES = 'https://raw.githubusercontent.com/Fishenzon/repo/master/plugin.video.idanplus/images/'
@@ -71,27 +72,25 @@ def hide(channel_id):
     xbmcgui.Dialog().notification('הערוץ הוסר', 'אפשר להחזיר אותו דרך "עריכת ערוצים"', xbmcgui.NOTIFICATION_INFO, 4000, False)
 
 
-def manage():
-    dialog = xbmcgui.Dialog()
-    recent = prefs.load(MINE)['order'] == 'recent'
-    choice = dialog.select('עריכת ערוצים', [
-        'בחירת ערוצי השידור החי',
-        'בחירת ערוצי VOD',
-        'סדר הרשימה: ' + ('נצפו לאחרונה' if recent else 'לפי מספר ערוץ')])
-    if choice == 1:
-        manage_vod()
-    elif choice == 2:
-        order = dialog.select('סדר הרשימה', ['נצפו לאחרונה', 'לפי מספר ערוץ'], preselect=0 if recent else 1)
-        if order >= 0:
-            prefs.change(MINE, order=('recent', 'number')[order])
-            refresh()
-    elif choice == 0:
-        rows = idandata.live_channels(idan_folder())
-        hidden = picker.choose(rows, prefs.load(MINE)['hidden'])
-        if hidden is None:
-            return
+def manage_live():
+    hidden = picker.choose(idandata.live_channels(idan_folder()), prefs.load(MINE)['hidden'])
+    if hidden is not None:
         prefs.change(MINE, hidden=hidden)
         refresh()
+
+
+def order():
+    recent = prefs.load(MINE)['order'] == 'recent'
+    choice = xbmcgui.Dialog().select('סדר הרשימה', ['נצפו לאחרונה', 'לפי מספר ערוץ'], preselect=0 if recent else 1)
+    if choice >= 0:
+        prefs.change(MINE, order=('recent', 'number')[choice])
+        refresh()
+
+
+def manage():
+    choice = xbmcgui.Dialog().select('עריכת ערוצים', ['בחירת ערוצי השידור החי', 'בחירת ערוצי VOD', 'סדר הרשימה'])
+    if choice >= 0:
+        (manage_live, manage_vod, order)[choice]()
 
 
 def live():
@@ -121,6 +120,26 @@ def live():
             ('עריכת ערוצים', 'RunPlugin({}?do=manage)'.format(ME))])
         items.append(('plugin://plugin.video.idanlite/?play=' + quote_plus(row['id']), item, False))
     xbmcplugin.addDirectoryItems(HANDLE, items, len(items))
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def guide_rows():
+    """What is on each channel now and next. Choosing one opens the full guide."""
+    folder = idan_folder()
+    guide_data = idandata.load(folder, 'epg.json')
+    now = time.time()
+    for row in prefs.arrange(idandata.live_channels(folder, now), prefs.load(MINE)):
+        coming = [p for p in guide_data.get(row['tvg'], []) if p['end'] > now][:12]
+        if not coming:
+            continue
+        lines = ['{}  {}'.format(clock(p['start']), p['name'].strip()) for p in coming]
+        item = xbmcgui.ListItem('{}[CR]{}'.format(row['name'], lines[0]), offscreen=True)
+        item.setArt({'thumb': row['logo'], 'icon': row['logo']})
+        item.setProperty('IsPlayable', 'false')
+        tag = item.getVideoInfoTag()
+        tag.setTitle(row['name'])
+        tag.setPlot('\n'.join(lines))
+        xbmcplugin.addDirectoryItem(HANDLE, ME + '?do=guide&from=' + quote_plus(row['id']), item, False)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
@@ -182,10 +201,18 @@ elif ARGS.get('do') == 'hide_vod':
     hide_vod(ARGS['id'])
 elif ARGS.get('do') == 'manage_vod':
     manage_vod()
+elif ARGS.get('do') == 'manage_live':
+    manage_live()
+elif ARGS.get('do') == 'order':
+    order()
+elif ARGS.get('do') == 'repair':
+    upkeep.repair()
 elif ARGS.get('do') == 'guide':
     guide.show(prefs.arrange(idandata.live_channels(idan_folder()), prefs.load(MINE)), idandata.load(idan_folder(), 'epg.json'))
 elif ARGS.get('do') == 'nothing':
     pass
+elif ARGS.get('view') == 'guide':
+    guide_rows()
 elif ARGS.get('view') == 'vod':
     vod()
 else:
